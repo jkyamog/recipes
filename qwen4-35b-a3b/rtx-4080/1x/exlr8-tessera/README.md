@@ -14,10 +14,11 @@ Sized `2026-12-04` with `tesserax v0.5.7` (`21fe40bd`) on `kindlingai/Qwen4-35B-
 
 ## Quickstart
 
-1. Install **Tessera** `v0.5.7` or later:
+1. Install **Tessera** `v0.6.0` or later:
 
 ```bash
-curl -fsSL https://github.com/kindlingai/tessera/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/kindlingai/tessera/releases/download/v0.6.0/install.sh | TESSERA_VERSION=0.6.0 sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 2. Fetch this recipe and start the server (`tesserax` downloads only the `k2` expert shards, shared `dense/`, and `ple/`, ~57.5 GB on disk):
@@ -71,7 +72,7 @@ tesserax --model ./Qwen4-35B-A3B-exlr8-k2-k3-k4 serve \
 - **1× 16 GB NVIDIA RTX GPU** (RTX 4080, RTX 4080 Super, RTX 5080, RTX 5070 Ti, RTX 4060 Ti 16 GB, or RTX 5060 Ti 16 GB) with **≥ 15.6 GiB** free VRAM (dedicated headless GPU for `128K`, or lower `--kv-cache-tokens 65536` on shared desktop GPUs)
 - **64 GB host RAM** recommended (or fast PCIe 4.0 NVMe) for the 40.96 GB (`38.15 GiB`) host-resident PLE n-gram table
 - **~60 GB** free local NVMe for `k2` + `dense/` + `ple/`
-- **Tessera** `v0.5.7` or later (`21fe40bd+`)
+- **Tessera** `>=0.6.0` (`3b4767216+`; required for `sampling_defaults = "model"` in `recipe.toml`)
 
 ## Settings
 
@@ -106,7 +107,7 @@ Open an issue on [kindlingai/tessera](https://github.com/kindlingai/tessera/issu
 
 ## Engine pin
 
-- Engine: [kindlingai/tessera](https://github.com/kindlingai/tessera) `v0.5.7` (`21fe40bd09cf79329e29df5806e8db995bb02608`)
+- Engine: [kindlingai/tessera](https://github.com/kindlingai/tessera) `>=0.6.0` (`3b47672168c029fac568198ac51276168b71b600`, required for `sampling_defaults = "model"` in `recipe.toml`; `tessera.bytes` sized on `v0.5.7` `21fe40bd09cf79329e29df5806e8db995bb02608`)
 - Weights: [kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4](https://huggingface.co/kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4) (`d2044afcbeef86845bff3f71db37b92fb93feeb2`, `set_id` `b0442db094a699806c60dd3f31a8be8df890b3689b0db8b105d330b3cfdcbd4d`; upstream [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) `c06f0c19d9411aba77f8d5948f69ae825c7161cb`)
 
 ## License

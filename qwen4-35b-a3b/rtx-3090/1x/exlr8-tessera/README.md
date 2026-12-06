@@ -27,10 +27,11 @@ Measured `2026-12-04` live on 1× NVIDIA GeForce RTX 3090 (`24,576 MiB` VRAM, Am
 
 ## Quickstart
 
-1. Install **Tessera** `v0.5.7` or later:
+1. Install **Tessera** `v0.6.0` or later:
 
 ```bash
-curl -fsSL https://github.com/kindlingai/tessera/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/kindlingai/tessera/releases/download/v0.6.0/install.sh | TESSERA_VERSION=0.6.0 sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 2. Fetch this recipe and start the server (`tesserax` downloads only the `k3` expert shards, shared `dense/`, and `ple/`, ~61.5 GB on disk):
@@ -84,7 +85,7 @@ tesserax --model ./Qwen4-35B-A3B-exlr8-k2-k3-k4 serve \
 - **1× 24 GB NVIDIA RTX GPU** (RTX 3090, RTX 3090 Ti, or RTX 4090; Ampere `sm_86` or Ada `sm_89`)
 - **64 GB+ host RAM** recommended (or fast PCIe 4.0 NVMe) so the 40.96 GB (`38.15 GiB`) host-resident PLE table stays cached in OS RAM
 - **~65 GB** free local NVMe for `k3` + `dense/` + `ple/` (~`70 GB` for `bit250`, which uses `.k3` + `.k2` shards; `85.67 GB` for all widths)
-- **Tessera** `v0.5.7` or later (`21fe40bd+`; Tessera `main` adds `#1929`+`#1932`+`#1942`+`#1943` `sm_86` speedups)
+- **Tessera** `>=0.6.0` (`3b4767216+`; includes `sampling_defaults = "model"` and `#1929`+`#1932`+`#1942`+`#1943` `sm_86` speedups)
 
 ## Settings
 
@@ -130,7 +131,7 @@ Open an issue on [kindlingai/tessera](https://github.com/kindlingai/tessera/issu
 
 ## Engine pin
 
-- Engine: [kindlingai/tessera](https://github.com/kindlingai/tessera) `v0.5.7` (`21fe40bd09cf79329e29df5806e8db995bb02608`, includes PR [#1892](https://github.com/kindlingai/tessera/pull/1892) native Qwen4 EXLR8 MTP; live 256K/128K RTX 3090 benchmarks measured on `main` with PRs [#1929](https://github.com/kindlingai/tessera/pull/1929), [#1932](https://github.com/kindlingai/tessera/pull/1932), [#1942](https://github.com/kindlingai/tessera/pull/1942), and [#1943](https://github.com/kindlingai/tessera/pull/1943))
+- Engine: [kindlingai/tessera](https://github.com/kindlingai/tessera) `>=0.6.0` (`3b47672168c029fac568198ac51276168b71b600`, required for `sampling_defaults = "model"` in `recipe.toml`; includes PRs [#1892](https://github.com/kindlingai/tessera/pull/1892), [#1929](https://github.com/kindlingai/tessera/pull/1929), [#1932](https://github.com/kindlingai/tessera/pull/1932), [#1942](https://github.com/kindlingai/tessera/pull/1942), [#1943](https://github.com/kindlingai/tessera/pull/1943), and [#1968](https://github.com/kindlingai/tessera/pull/1968); `tessera.bytes` sized on `v0.5.7` `21fe40bd`)
 - Weights: [kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4](https://huggingface.co/kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4) (`d2044afcbeef86845bff3f71db37b92fb93feeb2`, `set_id` `b0442db094a699806c60dd3f31a8be8df890b3689b0db8b105d330b3cfdcbd4d`; upstream [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) `c06f0c19d9411aba77f8d5948f69ae825c7161cb`)
 
 ## License

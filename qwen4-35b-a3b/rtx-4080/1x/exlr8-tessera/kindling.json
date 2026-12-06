@@ -10,7 +10,7 @@
   "tessera": {
     "backend": "cuda",
     "bytes": 15910108672,
-    "tesserax": ">=0.5.7"
+    "tesserax": ">=0.6.0"
   },
   "hardware": "RTX 4080 (16 GB)",
   "stack": [

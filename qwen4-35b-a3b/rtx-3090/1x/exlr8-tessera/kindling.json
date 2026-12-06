@@ -10,7 +10,7 @@
   "tessera": {
     "backend": "cuda",
     "bytes": 21797690880,
-    "tesserax": ">=0.5.7"
+    "tesserax": ">=0.6.0"
   },
   "hardware": "RTX 3090 (24 GB)",
   "stack": [
