@@ -26,7 +26,7 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 <!-- recipes:index:start -->
 <!-- Written by tools/build_index.py from each recipe's kindling.json and models.json. Edits here are overwritten. -->
 
-48 recipes across 15 models and 10 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
+49 recipes across 15 models and 10 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
 
 | Model | Size | Hardware | C1 Decode | C4 Decode | Prefill | Max context | Engine | Build | Recipe | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -41,6 +41,7 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 | [**GLM-5.3**](glm-5.3/dgx-spark/6x/exlr8-fp8kv-gr8) | 744B | 6× DGX Spark (GB10) | 78 | 101.3 (31.9/s) | 2,016 | 1,048,576 | gr8 v1.2.0 | exlr8 bit325, pure FP8 KV, 1.51M pool (1M ctx), uncapped exact MoE | [`glm-5.3-exlr8-fp8kv-6x-spark`](glm-5.3/dgx-spark/6x/exlr8-fp8kv-gr8) | stable |
 | [**GLM-5.3**](glm-5.3/dgx-spark/6x/exlr8-gr8) | 744B | 6× DGX Spark (GB10) | 78.8 | 119.5 (41.2/s) | 2,296 | 1,048,576 | gr8 v1.6.0 | exlr8 bit325, int4 KV, 1M context (2.18M pool) | [`glm-5.3-exlr8-6x-spark`](glm-5.3/dgx-spark/6x/exlr8-gr8) | stable |
 | [**GLM-5.3-Flash**](glm-5.3-flash/dgx-spark/1x/exlr8-gr8) | 320B-A18B | 1× DGX Spark (GB10) | 53.8 | 53.4 | 995 | 262,144 | gr8 v1.2.0 | exlr8 bit201, int4 KV | [`glm-5.3-flash-exlr8-1x-spark`](glm-5.3-flash/dgx-spark/1x/exlr8-gr8) | stable |
+| [**GLM-5.3-Flash**](glm-5.3-flash/dgx-spark/1x/exlr8-tessera) | 320B-A18B | 1× DGX Spark (GB10) | 54.4 | 64.2 (22.5/s) | 875 | 1,048,576 | tessera | Tessera · EXLR8 bit248-opt, 1M ctx / 1.31M INT4 KV, 8 slots, DFlash2 (fast: bit201-k4sh, 2M FP8 KV) | [`glm-5.3-flash-exlr8-tessera-1x-spark`](glm-5.3-flash/dgx-spark/1x/exlr8-tessera) | stable |
 | [**GLM-5.3-Flash**](glm-5.3-flash/dgx-spark/2x/exlr8-gr8) | 320B-A18B | 2× DGX Spark (GB10) | 76.5 | 82.9 | 1,670 | 262,144 | gr8 v1.2.0 | exlr8 bit349, int4 KV | [`glm-5.3-flash-exlr8-2x-spark`](glm-5.3-flash/dgx-spark/2x/exlr8-gr8) | stable |
 | [**GLM-5.3-Flash**](glm-5.3-flash/dgx-spark/4x/exlr8-vllm) | 320B-A18B | 4× DGX Spark (GB10) | 117.3 | 148 | 4,934 (32K) | 524,288 | vllm | NVFP4 | [`glm-5.3-flash-exlr8-gx10`](glm-5.3-flash/dgx-spark/4x/exlr8-vllm) | external |
 | [**GLM-5.3-Flash**](glm-5.3-flash/rtx-pro-6000/1x/exlr8-tessera) | 320B-A18B | 1× RTX PRO 6000 Blackwell (96 GB) | 187 | 187.5 (75/s) | 2,879 | 1,048,576 | tessera | Tessera · EXLR8 bit201-k4sh, 1M ctx / 1.31M INT4 KV, DFlash2 | [`glm-5.3-flash-exlr8-tessera-1x-rtx-pro-6000`](glm-5.3-flash/rtx-pro-6000/1x/exlr8-tessera) | stable |
