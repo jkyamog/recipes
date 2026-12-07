@@ -1,18 +1,48 @@
-# Qwen4-35B-A3B EXLR8 k4 (Q4_0 head, 1M ctx / 1.5M FP8 KV, 4 slots, prefix reuse, Vision) for 64-128 GB Apple Silicon Macs (Metal).
+# Qwen4-35B-A3B EXLR8 k4 (Q4_0 head, 1M BF16 KV, Metal 4, 8 slots, prefix reuse, model sampling defaults, Vision) for 64-256 GB Apple Silicon Macs.
 name = "qwen4-35b-a3b-exlr8-metal-k4"
-about = "Qwen4-35B-A3B EXLR8 k4 (Q4_0 head, 1M ctx / 1.5M FP8 KV, 4 slots, Vision) for 64-128 GB Apple Silicon Macs (Metal)"
+about = "Qwen4-35B-A3B EXLR8 k4 (Q4_0 head, 1M BF16 KV, Metal 4 tensor ops, 8 slots, prefix reuse, Vision) for 64-256 GB Apple Silicon Macs"
 
 [weights]
 hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afcbeef86845bff3f71db37b92fb93feeb2"
+
+[lower]
+compute = "bf16"
+barred = ["lanes_bf16"]
+# Chip-scoped M5 Ultra (applegpu_g17d, 80-core) Metal tuning; non-M5 Macs keep portable defaults.
+shape = [
+  ["lanes_metal:wide_single,rows=1,chip=applegpu_g17d", 1],
+  ["lanes_metal:wide_simds,rows=1,chip=applegpu_g17d", 4],
+  ["picked_trellis_metal:group_min_rows,chip=applegpu_g17d", 128],
+  ["picked_trellis_metal:dec_splits,rows=1,chip=applegpu_g17d", 8],
+  ["picked_trellis_metal:dec_splits,rows=2..16,chip=applegpu_g17d", 2],
+  ["metal_replay:first_chunk,chip=applegpu_g17d", 16],
+  ["metal_replay:next_chunk,chip=applegpu_g17d", 128],
+]
 
 [serve]
 task = "generate"
 served_model_name = "qwen4-35b-a3b"
 manifest = "k4"
 head_dtype = "q4_0"
-kv_dtype = "fp8"
+kv_dtype = "bf16"
 max_model_len = 1048576
-kv_cache_tokens = 1572864
-slots = 4
-max_batch_rows = 512
+kv_cache_tokens = 1048576
+slots = 8
+max_batch_rows = 2048
+no_host_embed = true
 reuse_prefix = true
+sampling_defaults = "model"
+
+# Verified via sampling-sweep.py --preset qwen4 (0.0% loop rate, 100.0% JSON validity, 0.0% think error).
+[config."generation_config.json"]
+temperature = 0.8
+top_p = 0.95
+top_k = 20
+min_p = 0.1
+
+[profile.mtp]
+about = "Native MTP-3 adaptive speculative decoding (1M BF16 KV, 8 slots, prefix reuse; 55.01 GB, add --kv-dtype fp8 on 64 GB Macs)"
+
+[profile.mtp.serve]
+mtp = 3
+spec_adaptive = true

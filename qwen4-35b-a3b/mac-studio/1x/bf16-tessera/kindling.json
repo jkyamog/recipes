@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": "qwen4-35b-a3b-bf16-tessera-1x-mac-studio",
+  "status": "stable",
+  "title": "Qwen4-35B-A3B",
+  "variant": "Tessera Metal \u00b7 Official BF16 (MXFP8 head), 1M BF16 KV, Prefix Reuse + MTP-3 (128-256 GB Mac Studio)",
+  "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1M context, native MTP) from official BF16 weights (99.3% pure BF16 transformer/MoE/vision + load-time MXFP8 unembed head, 1M BF16 KV, 8 slots, prefix reuse, model sampling defaults) on 1x Mac Studio (Apple M5 Ultra, Metal 4): 88.6 code / 88.4 prose / 89.1 structured / 87.6 counting tok/s non-MTP (C=2 140.1 / C=4 212.3 / C=8 301.4 tok/s aggregate, 3,788 / 3,828 / 3,785 tok/s cold prefill at 8K/32K/128K, 0.09\u20130.17 s cached TTFT, 62.8 tok/s post-128K decode, 128K needle PASS, 98.07 GB Metal working set fitting 128\u2013256 GB Mac Studio) and 137.1 code / 114.9 prose / 147.6 structured / 148.7 counting tok/s (C=2 182.6 / C=4 237.6 / C=8 214.6 tok/s, 3,583 / 3,580 / 3,555 tok/s prefill, 0.09\u20130.21 s cached TTFT, 61.4 tok/s post-128K decode, 103.25 GB working set) with --profile mtp (native MTP-3 adaptive).",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "weights_commit": "c06f0c19d9411aba77f8d5948f69ae825c7161cb",
+  "tessera": {
+    "backend": "metal",
+    "bytes": 98072782336,
+    "tesserax": ">=0.6.2"
+  },
+  "hardware": "Mac Studio (Apple Silicon)",
+  "stack": [
+    "Tessera",
+    "Metal",
+    "BF16",
+    "BF16 KV",
+    "Prefix Reuse",
+    "MTP",
+    "Vision"
+  ],
+  "default_config": "metal-bf16-1m-bf16",
+  "configs": [
+    {
+      "id": "metal-bf16-1m-bf16",
+      "label": "Metal 4 \u00b7 Official BF16 (MXFP8 head) \u00b7 1M BF16 KV \u00b7 Prefix Reuse \u00b7 8 slots",
+      "nodes": 1,
+      "decode": {
+        "code": 88.6,
+        "prose": 88.4,
+        "structured": 89.1
+      },
+      "prefill": [
+        {
+          "context": 8192,
+          "tps": 3788
+        },
+        {
+          "context": 32768,
+          "tps": 3828
+        },
+        {
+          "context": 131072,
+          "tps": 3785
+        }
+      ],
+      "concurrency": [
+        {
+          "streams": 1,
+          "aggregate_tps": 85.9
+        },
+        {
+          "streams": 2,
+          "aggregate_tps": 140.1
+        },
+        {
+          "streams": 4,
+          "aggregate_tps": 212.3
+        },
+        {
+          "streams": 8,
+          "aggregate_tps": 301.4
+        }
+      ],
+      "max_context": 1048576,
+      "quality": [
+        {
+          "name": "Needle recall",
+          "value": "found at 128K"
+        }
+      ],
+      "provenance": {}
+    },
+    {
+      "id": "metal-bf16-mtp3-1m-bf16",
+      "label": "Metal 4 \u00b7 Official BF16 (MXFP8 head) \u00b7 Native MTP-3 Adaptive \u00b7 1M BF16 KV \u00b7 Prefix Reuse \u00b7 8 slots",
+      "nodes": 1,
+      "decode": {
+        "code": 137.1,
+        "prose": 114.9,
+        "structured": 147.6
+      },
+      "prefill": [
+        {
+          "context": 8192,
+          "tps": 3583
+        },
+        {
+          "context": 32768,
+          "tps": 3580
+        },
+        {
+          "context": 131072,
+          "tps": 3555
+        }
+      ],
+      "concurrency": [
+        {
+          "streams": 1,
+          "aggregate_tps": 133.6
+        },
+        {
+          "streams": 2,
+          "aggregate_tps": 182.6
+        },
+        {
+          "streams": 4,
+          "aggregate_tps": 237.6
+        },
+        {
+          "streams": 8,
+          "aggregate_tps": 214.6
+        }
+      ],
+      "max_context": 1048576,
+      "quality": [
+        {
+          "name": "Needle recall",
+          "value": "found at 128K"
+        }
+      ],
+      "provenance": {}
+    }
+  ]
+}
