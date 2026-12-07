@@ -26,7 +26,7 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 <!-- recipes:index:start -->
 <!-- Written by tools/build_index.py from each recipe's kindling.json and models.json. Edits here are overwritten. -->
 
-52 recipes across 16 models and 11 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
+53 recipes across 17 models and 11 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
 
 | Model | Size | Hardware | C1 Decode | C4 Decode | Prefill | Max context | Engine | Build | Recipe | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -56,6 +56,7 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 | [**Inkling-2-Mini**](inkling-2-mini/mac-studio/1x/exlr8-bit325-tessera) | 26.4B-A3.4B | 1× Mac Studio (Apple Silicon) | 131.7 | – | 967 | 131,072 | tessera | Tessera Metal · EXLR8 bit325, DFlash2, 1× 128K (measured on M5 Max) | [`inkling-2-mini-exlr8-bit325-tessera-1x-mac-studio`](inkling-2-mini/mac-studio/1x/exlr8-bit325-tessera) | stable |
 | [**Inkling-2-Mini**](inkling-2-mini/rtx-5090/1x/exlr8-gr8) | 26.4B-A3.4B | 1× RTX 5090 | 328.1 | 777 (213.8/s) | 9,580 | 65,536 | gr8 main@2c221e9 | exlr8, DFlash, 262K KV | [`inkling-2-mini-exlr8-1x-rtx5090`](inkling-2-mini/rtx-5090/1x/exlr8-gr8) | stable |
 | [**Inkling-2-Mini**](inkling-2-mini/rtx-5090/1x/exlr8-tessera) | 26.4B-A3.4B | 1× RTX 5090 | 343.8 | 597.2 (149.3/s) | 8,925 | 32,768 | tessera | Tessera · EXLR8 bit225, FP8 KV, DFlash | [`inkling-2-mini-exlr8-tessera-1x-rtx5090`](inkling-2-mini/rtx-5090/1x/exlr8-tessera) | stable |
+| [**Kimi-K3.1-Pro**](kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera) | 2.8T-A104B | 6× DGX Spark (GB10) | 52.2 | 58.2 (14.5/s) | 626 | 114,688 | tessera | Tessera · TP=6 EXLR8 k1p5, MXFP8 dense, 4x 112K INT4 KV, DSpark | [`kimi-k3.1-pro-exlr8-tessera-6x-spark`](kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera) | stable |
 | [**Nemotron 3.5 Bolt 74B-A9B**](nemotron-3.5-bolt/rtx-5090/1x/nvidia-24gb-vllm) | 74B-A9B | 1× RTX 5090 | 218 (512 tokens) | – | 6,277 | 262,144 | vllm v0.34.0 | NVIDIA 24GB checkpoint, fp8 KV, DFlash drafter | [`nemotron-3.5-bolt-rtx5090`](nemotron-3.5-bolt/rtx-5090/1x/nvidia-24gb-vllm) | stable |
 | [**Nemotron 3.5 Super VL 120B-A12B**](nemotron-3.5-super-vl/dgx-spark/1x/nvfp4-vllm) | 120B-A12B | 1× DGX Spark (GB10) | 40.9 (tg128) | – | 3,058 | – | vllm v0.34.0 | NVFP4, DFlash LiLiCorr drafter | [`nemotron-3.5-super-vl-dgx-spark`](nemotron-3.5-super-vl/dgx-spark/1x/nvfp4-vllm) | stable |
 | [**Qwen3-ASR-1.7B**](qwen3-asr-1.7b/rtx-2080/1x/exlr8-tessera) | 1.7B | 1× RTX 2080 | – | – | – | 2,048 | tessera | Tessera CUDA · exlr8 K4, speech recognition | [`qwen3-asr-1.7b-exlr8-tessera-1x-rtx2080`](qwen3-asr-1.7b/rtx-2080/1x/exlr8-tessera) | stable |
