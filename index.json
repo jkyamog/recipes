@@ -7274,20 +7274,20 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-06T17:41:11-08:00",
+      "updated_at": "2026-12-08T05:13:26-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx3090",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera · EXLR8 k3 & bit250, INT4 head, 256K FP8 KV, MTP-2 (24 GB RTX)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) on 1x NVIDIA RTX 3090 (24 GB, sm_86) with Tessera (safe for Ampere and Ada without mxfp8 or :store=bf16): EXLR8 k3 default fits 256K (262,144) pooled FP8 KV across 4 slots in 21,376 MiB live VRAM (+3.12 GiB free) at 126.3 code / 126.4 prose tok/s, 4,498 tok/s 32K prefill, and 202.9 tok/s at C=4; EXLR8 bit250 (2.50 bpw) with native --mtp 2 fits 256K / 4 slots in 22,566 MiB live VRAM (+1.96 GiB free) at 199.6 code / 181.3 prose / 178.3 C=4 and 4,242 tok/s 32K prefill; k3 + --mtp 2 fits 128K / 4 slots in 22,612 MiB (194.1 code) and k2 + --mtp 2 fits 256K / 4 slots in 20,652 MiB (200.6 code). Paired BF16 KL: k3 mw-KL 0.0893 (live 3090 0.0888, 92.93% top-1; 3090 flags 0.0953), bit250 0.1725 (3090 flags 0.1793).",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) on 1x NVIDIA RTX 3090 (24 GB, sm_86) with Tessera >=0.6.4 (safe for Ampere and Ada without mxfp8 or :store=bf16), re-pinned 2026-12-08 to @a76ee6b0 (all 11 v4 .safetensors manifests, +0 B VRAM overrides; v0.6.4 load/greedy check PASS). Historical 2026-12-04 @d2044afc live RTX 3090 measurements: EXLR8 k3 default fits 256K (262,144) pooled FP8 KV across 4 slots in 21,376 MiB live VRAM (+3.12 GiB free) at 126.3 code / 126.4 prose tok/s, 4,498 tok/s 32K prefill, and 202.9 tok/s at C=4; EXLR8 bit250 (2.50 bpw) with native --mtp 2 fits 256K / 4 slots in 22,566 MiB live VRAM (+1.96 GiB free) at 199.6 code / 181.3 prose / 178.3 C=4 and 4,242 tok/s 32K prefill; k3 + --mtp 2 fits 128K / 4 slots in 22,612 MiB (194.1 code) and k2 + --mtp 2 fits 256K / 4 slots in 20,652 MiB (200.6 code). HF @a76ee6b0 exported-overlay FP64 emulator KL vs BF16 (Q8_0 body/embed/head, not served stack): k3 WikiText 0.06917 / H2H 0.08787 / Final 0.16579; bit250 0.10982 / 0.12249 / 0.24814; k2 0.17418 / 0.16832 / 0.35148. Historical 2026-12-04 @d2044afc pre-override 64-row mw-KL: k3 0.0893 (live 3090 0.0888; 3090 flags 0.0953), bit250 0.1725 (3090 flags 0.1793).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
+        "weights_commit": "a76ee6b0a1663f5901fce4f6a579afa250df65cb",
         "tessera": {
           "backend": "cuda",
           "bytes": 21797690880,
-          "tesserax": ">=0.6.0"
+          "tesserax": ">=0.6.4"
         },
         "hardware": "RTX 3090 (24 GB)",
         "stack": [
@@ -7333,19 +7333,19 @@
                 "value": "21,190 idle / 21,376 MiB post-32K (+3.12 GiB free)"
               },
               {
-                "name": "Paired BF16 KL (k3 default / 3090 flags)",
-                "value": "mw-KL 0.0893 (3090: 0.0888, 92.93% top-1) / 0.0963 (3090: 0.0953)"
+                "name": "HF weights-bundle KL vs BF16 (k3 v4 @a76ee6b0, emulator)",
+                "value": "WikiText 0.06917 (89.67%), H2H 0.08787 (89.75%), Final 0.16579 (87.81%) (Q8_0 body/embed/head; not served stack)"
               },
               {
-                "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "350/350 files OK, 40/40 layers xxh64 OK"
+                "name": "Integrity (SHA256SUMS + xxh64 + v0.6.4 load)",
+                "value": "448/448 files OK, 122,880/122,880 base+override xxh64 OK, v0.6.4 greedy check PASS"
               },
               {
-                "name": "Ampere sm_86 greedy parity",
+                "name": "Ampere sm_86 greedy parity (2026-12-04 @d2044afc)",
                 "value": "PASS (17*23=391 exact, coherent code and prose)"
               }
             ],
-            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86, PCIe 4.0 x16, local NVMe, warm 40.96 GB host PLE page cache) with Tessera main (including PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --reuse-prefix): live nvidia-smi 21,190 MiB idle / 21,376 MiB post-32K (+3.12 GiB free), 126.3 med (126.4 peak) code, 126.4 med (126.5 peak) prose, 202.9 tok/s C=4 aggregate, 3,883 / 4,498 tok/s prefill (2K/32K), 129.4 / 90.1 tok/s decode at 2K/32K. Always pass --kv-cache-tokens 262144 with --slots 4 at 256K so slots share the paged KV pool. Sizing (tesserax v0.5.7 size, discrete CUDA load_copy=0): weights 18,207,661,568 B (16.96 GiB), KV 3,287,744,512 B (3.06 GiB), scratch 302,284,800 B (0.28 GiB), need 21,797,690,880 B (21.80 GB / 20.30 GiB). Paired full-vocab BF16 KL (64 rows, 102,291 pos): k3 default mw-KL 0.0893 / WikiText-2 KL 0.0887 / PPL 7.226 (+0.74%) (live RTX 3090 cross-check 0.0888, 92.93% top-1); k3 with 3090 flags (--kv-dtype fp8 --head-dtype int4_g32 --dtype :operand=bf16) mw-KL 0.0963 / WikiText-2 KL 0.1079 / PPL 7.359 (+2.59%) (live RTX 3090 0.0953, 92.05% top-1; rows=1 decode 91.89%). Omits --weight-dtype mxfp8 (Blackwell sm_120+ only) and --dtype :store=bf16 (crashes pre-Blackwell GPUs on v0.5.7; fixed in PR #1927). Marked experimental pending full bench.py (structured, 128K needle)."
+            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@a76ee6b0a1663f5901fce4f6a579afa250df65cb (all 11 0.25-step v4 .safetensors manifests 2.00..4.50 bpw, +0 B GPU VRAM overrides; requires tesserax >=0.6.4; 448/448 SHA256SUMS, 122,880/122,880 xxh64 unit checks, and stock tesserax v0.6.4 load and greedy generation check PASS). HF exported-overlay FP64 emulator KL vs BF16 at @a76ee6b0 (Q8_0 body/embed/head, BF16 decay/PLE; not measured on served int4_g32/fp8 stack): k3 WikiText 0.06917 (89.67%), H2H 0.08787 (89.75%), Final 0.16579 (87.81%). Historical live RTX 3090 speed/VRAM and pre-override 64-row mw-KL below were measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86, PCIe 4.0 x16, local NVMe, warm 40.96 GB host PLE page cache) with Tessera main (including PRs #1929, #1932, #1942, #1943) using @d2044afc (--manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --reuse-prefix): live nvidia-smi 21,190 MiB idle / 21,376 MiB post-32K (+3.12 GiB free), 126.3 med (126.4 peak) code, 126.4 med (126.5 peak) prose, 202.9 tok/s C=4 aggregate, 3,883 / 4,498 tok/s prefill (2K/32K), 129.4 / 90.1 tok/s decode at 2K/32K. Always pass --kv-cache-tokens 262144 with --slots 4 at 256K so slots share the paged KV pool. Sizing (tesserax v0.5.7 size, discrete CUDA load_copy=0): weights 18,207,661,568 B (16.96 GiB), KV 3,287,744,512 B (3.06 GiB), scratch 302,284,800 B (0.28 GiB), need 21,797,690,880 B (21.80 GB / 20.30 GiB). Historical 2026-12-04 @d2044afc pre-override paired full-vocab BF16 KL (64 rows, 102,291 pos): k3 default mw-KL 0.0893 / WikiText-2 KL 0.0887 / PPL 7.226 (+0.74%) (live RTX 3090 cross-check 0.0888, 92.93% top-1); k3 with 3090 flags (--kv-dtype fp8 --head-dtype int4_g32 --dtype :operand=bf16) mw-KL 0.0963 / WikiText-2 KL 0.1079 / PPL 7.359 (+2.59%) (live RTX 3090 0.0953, 92.05% top-1; rows=1 decode 91.89%). Omits --weight-dtype mxfp8 (Blackwell sm_120+ only) and --dtype :store=bf16 (crashes pre-Blackwell GPUs on v0.5.7; fixed in PR #1927). Marked experimental pending full bench.py (structured, 128K needle)."
           },
           {
             "id": "bit250-i4head-mtp2-256k-s4",
@@ -7380,15 +7380,19 @@
                 "value": "22,128 idle / 22,566 MiB post-32K (+1.96 GiB free)"
               },
               {
-                "name": "Paired BF16 KL (bit250 default / 3090 flags)",
+                "name": "HF weights-bundle KL vs BF16 (bit250 v4 @a76ee6b0, emulator)",
+                "value": "WikiText 0.10982 (86.79%), H2H 0.12249 (87.46%), Final 0.24814 (84.80%) (Q8_0 body/embed/head; not served stack)"
+              },
+              {
+                "name": "Historical 2026-12-04 @d2044afc pre-override KL (bit250 / 3090 flags)",
                 "value": "mw-KL 0.1725 (89.89% top-1, PPL +3.09%) / 0.1793 (89.69%)"
               },
               {
-                "name": "Native MTP-2 parity (sm_86)",
+                "name": "Native MTP-2 parity (2026-12-04 @d2044afc, sm_86)",
                 "value": "PASS (17*23=391 exact, 123.4 tok/s decode at 32K)"
               }
             ],
-            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest bit250 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 22,128 MiB idle / 22,566 MiB post-32K (+1.96 GiB free), 199.6 med (201.0 peak) code, 181.3 med (183.1 peak) prose, 178.3 tok/s C=4 aggregate, 3,798 / 4,242 tok/s prefill (2K/32K), 86.5 / 123.4 tok/s decode at 2K/32K. bit250 is a 2.50 bpw mixed manifest (down=K3 on all 40 layers, gate/up=K3 on top-10 layers 16, 21, 25, 27-33, gate/up=K2 on the remaining 30 layers) that recovers 56.9% of the K2-to-K3 WikiText-2 KL gap for 50% of the bits (default mw-KL 0.1725, WikiText-2 KL 0.1522, PPL 7.395 [+3.09%]; with 3090 flags mw-KL 0.1793, WikiText-2 KL 0.1715, PPL 7.538 [+5.09%]). Sizing (tesserax v0.5.7 size, discrete CUDA): weights 18,877,719,552 B (17.58 GiB), KV 3,589,799,936 B (3.34 GiB), scratch 307,527,680 B (0.29 GiB), need 22,775,047,168 B (22.78 GB / 21.21 GiB). On Tessera main after PR #1927, adding --dtype :store=bf16 reaches 201.6 med (202.7 peak) code and 200.1 med (200.5 peak) prose in 22,480 MiB post-32K (+2.05 GiB free). Note: --reuse-prefix is inactive when --mtp is enabled."
+            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@a76ee6b0a1663f5901fce4f6a579afa250df65cb (requires tesserax >=0.6.4; stock v0.6.4 load and greedy generation check PASS). HF exported-overlay FP64 emulator KL vs BF16 at @a76ee6b0 (Q8_0 body/embed/head, BF16 decay/PLE; not measured on served int4_g32/fp8 stack): bit250 WikiText 0.10982 (86.79%), H2H 0.12249 (87.46%), Final 0.24814 (84.80%). Historical live RTX 3090 speed/VRAM and pre-override 64-row mw-KL below were measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using @d2044afc (--manifest bit250 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 22,128 MiB idle / 22,566 MiB post-32K (+1.96 GiB free), 199.6 med (201.0 peak) code, 181.3 med (183.1 peak) prose, 178.3 tok/s C=4 aggregate, 3,798 / 4,242 tok/s prefill (2K/32K), 86.5 / 123.4 tok/s decode at 2K/32K. bit250 is a 2.50 bpw mixed manifest (down=K3 on all 40 layers, gate/up=K3 on top-10 layers 16, 21, 25, 27-33, gate/up=K2 on the remaining 30 layers) that on historical 2026-12-04 @d2044afc recovered 56.9% of the K2-to-K3 WikiText-2 KL gap for 50% of the bits (default mw-KL 0.1725, WikiText-2 KL 0.1522, PPL 7.395 [+3.09%]; with 3090 flags mw-KL 0.1793, WikiText-2 KL 0.1715, PPL 7.538 [+5.09%]). Sizing (tesserax v0.5.7 size, discrete CUDA): weights 18,877,719,552 B (17.58 GiB), KV 3,589,799,936 B (3.34 GiB), scratch 307,527,680 B (0.29 GiB), need 22,775,047,168 B (22.78 GB / 21.21 GiB). On Tessera main after PR #1927, adding --dtype :store=bf16 reaches 201.6 med (202.7 peak) code and 200.1 med (200.5 peak) prose in 22,480 MiB post-32K (+2.05 GiB free). Note: --reuse-prefix is inactive when --mtp is enabled."
           },
           {
             "id": "k3-i4head-mtp2-128k-s4",
@@ -7413,11 +7417,11 @@
                 "value": "22,460 idle / 22,612 MiB post-32K (+1.92 GiB free)"
               },
               {
-                "name": "Native MTP-2 parity (sm_86)",
+                "name": "Native MTP-2 parity (2026-12-04 @d2044afc, sm_86)",
                 "value": "PASS (17*23=391 exact, coherent code and prose)"
               }
             ],
-            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 22,460 MiB idle / 22,612 MiB post-32K (+1.92 GiB free), 194.1 med (198.7 peak) code, 184.3 med (184.8 peak) prose, 165.4 tok/s C=4 aggregate. Sizing (tesserax v0.5.7 size, discrete CUDA for 128K / 128K KV pool + --mtp 2): 4 slots = 23.13 GB (21.54 GiB disc); 2 slots = 22.99 GB (21.41 GiB disc); 1 slot = 22.92 GB (21.35 GiB disc). For full 256K with --mtp 2 on 24 GB, use --manifest bit250 (22,566 MiB live, +1.96 GiB free) or --manifest k2 (20,652 MiB live, +3.83 GiB free). Note: --reuse-prefix is inactive when --mtp is enabled."
+            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@a76ee6b0a1663f5901fce4f6a579afa250df65cb (requires tesserax >=0.6.4; stock v0.6.4 load and greedy generation check PASS). Historical live RTX 3090 speed/VRAM below were measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using @d2044afc (--manifest k3 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 22,460 MiB idle / 22,612 MiB post-32K (+1.92 GiB free), 194.1 med (198.7 peak) code, 184.3 med (184.8 peak) prose, 165.4 tok/s C=4 aggregate. Sizing (tesserax v0.5.7 size, discrete CUDA for 128K / 128K KV pool + --mtp 2): 4 slots = 23.13 GB (21.54 GiB disc); 2 slots = 22.99 GB (21.41 GiB disc); 1 slot = 22.92 GB (21.35 GiB disc). For full 256K with --mtp 2 on 24 GB, use --manifest bit250 (22,566 MiB live, +1.96 GiB free) or --manifest k2 (20,652 MiB live, +3.83 GiB free). Note: --reuse-prefix is inactive when --mtp is enabled."
           },
           {
             "id": "k2-i4head-mtp2-256k-s4",
@@ -7452,11 +7456,15 @@
                 "value": "20,206 idle / 20,652 MiB post-32K (+3.83 GiB free)"
               },
               {
-                "name": "Paired BF16 KL (k2 default)",
+                "name": "HF weights-bundle KL vs BF16 (k2 v4 @a76ee6b0, emulator)",
+                "value": "WikiText 0.17418 (83.80%), H2H 0.16832 (85.06%), Final 0.35148 (81.93%) (Q8_0 body/embed/head; not served stack)"
+              },
+              {
+                "name": "Historical 2026-12-04 @d2044afc pre-override KL (k2 default)",
                 "value": "mw-KL 0.2394 (87.89% top-1, WikiText-2 PPL 7.412, +3.33%)"
               }
             ],
-            "notes": "Measured 2026-12-04 live on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 20,206 MiB idle / 20,652 MiB post-32K (+3.83 GiB free), 200.6 med (200.6 peak) code, 155.4 med (156.5 peak) prose, 180.1 tok/s C=4 aggregate, 3,819 / 4,321 tok/s prefill (2K/32K), 220.0 / 127.7 tok/s decode at 2K/32K. Sizing (tesserax v0.5.7 size, discrete CUDA for 256K / 256K KV pool / 4 slots + --mtp 2): weights 15.71 GiB, KV 3.34 GiB, scratch 0.29 GiB, need 20.76 GB (19.34 GiB disc). Paired BF16 KL (k2 default): mw-KL 0.2394, 87.89% top-1, WikiText-2 KL 0.2359, PPL 7.412 (+3.33%). Note: --reuse-prefix is inactive when --mtp is enabled."
+            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@a76ee6b0a1663f5901fce4f6a579afa250df65cb (requires tesserax >=0.6.4; stock v0.6.4 load and greedy generation check PASS). HF exported-overlay FP64 emulator KL vs BF16 at @a76ee6b0 (Q8_0 body/embed/head, BF16 decay/PLE; not measured on served int4_g32/fp8 stack): k2 WikiText 0.17418 (83.80%), H2H 0.16832 (85.06%), Final 0.35148 (81.93%). Historical live RTX 3090 speed/VRAM and pre-override 64-row mw-KL below were measured 2026-12-04 on 1x NVIDIA GeForce RTX 3090 (24,576 MiB VRAM, sm_86) with Tessera main (PRs #1929, #1932, #1942, #1943) using @d2044afc (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 1024 --mtp 2 --spec-adaptive): live nvidia-smi 20,206 MiB idle / 20,652 MiB post-32K (+3.83 GiB free), 200.6 med (200.6 peak) code, 155.4 med (156.5 peak) prose, 180.1 tok/s C=4 aggregate, 3,819 / 4,321 tok/s prefill (2K/32K), 220.0 / 127.7 tok/s decode at 2K/32K. Sizing (tesserax v0.5.7 size, discrete CUDA for 256K / 256K KV pool / 4 slots + --mtp 2): weights 15.71 GiB, KV 3.34 GiB, scratch 0.29 GiB, need 20.76 GB (19.34 GiB disc). Historical 2026-12-04 @d2044afc pre-override paired BF16 KL (k2 default): mw-KL 0.2394, 87.89% top-1, WikiText-2 KL 0.2359, PPL 7.412 (+3.33%). Note: --reuse-prefix is inactive when --mtp is enabled."
           }
         ]
       }
@@ -7471,7 +7479,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-06T17:41:11-08:00",
+      "updated_at": "2026-12-08T05:13:26-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx4080",
@@ -7480,11 +7488,11 @@
         "variant": "Tessera · EXLR8 k2, INT4 head, 128K FP8 KV (16 GB RTX)",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, BF16 dense, INT4 head, 128K FP8 KV; safe across Ampere, Ada, and Blackwell without mxfp8 or :store=bf16) sized for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) with Tessera: 15.91 GB (14.82 GiB) discrete VRAM need via tesserax v0.5.7 size (~15.55 GiB est. live on a dedicated 16 GiB GPU).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "d2044afcbeef86845bff3f71db37b92fb93feeb2",
+        "weights_commit": "a76ee6b0a1663f5901fce4f6a579afa250df65cb",
         "tessera": {
           "backend": "cuda",
           "bytes": 15910108672,
-          "tesserax": ">=0.6.0"
+          "tesserax": ">=0.6.4"
         },
         "hardware": "RTX 4080 (16 GB)",
         "stack": [
@@ -7510,15 +7518,15 @@
                 "value": "15.91 GB (14.82 GiB) disc / ~15.55 GiB est. live <= 16 GiB"
               },
               {
-                "name": "Paired BF16 KL (k2 default)",
-                "value": "mw-KL 0.2394 (87.89% top-1, WikiText-2 PPL 7.412, +3.33%)"
+                "name": "HF weights-bundle KL vs BF16 (k2 v4 @a76ee6b0, emulator)",
+                "value": "WikiText 0.17418 (83.80%), H2H 0.16832 (85.06%), Final 0.35148 (81.93%) (Q8_0 body/embed/head; not served stack)"
               },
               {
-                "name": "Integrity (SHA256SUMS + xxh64)",
-                "value": "350/350 files OK, 40/40 layers xxh64 OK"
+                "name": "Integrity (SHA256SUMS + xxh64 + v0.6.4 load)",
+                "value": "448/448 files OK, 122,880/122,880 base+override xxh64 OK, v0.6.4 greedy check PASS"
               }
             ],
-            "notes": "Sized 2026-12-04 with tesserax v0.5.7 (21fe40bd) for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) using kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d2044afc (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 1 --max-batch-rows 512 --reuse-prefix): weights 14,181,129,728 B (13.21 GiB), KV 1,577,689,088 B (1.47 GiB), scratch 151,289,856 B (0.14 GiB), discrete CUDA need 15,910,108,672 B (15.91 GB / 14.82 GiB; ~15.55 GiB est. live VRAM on a dedicated headless 16 GiB GPU with +0.73 GiB CUDA context overhead). If a desktop display shares VRAM, lower --kv-cache-tokens to 65536 (14.11 GiB disc); on 16 GB Blackwell cards (RTX 5080 / 5070 Ti / 5060 Ti 16GB), adding --weight-dtype mxfp8 saves 1.61 GiB and fits 256K (14.62 GiB disc). Omits --mtp, --weight-dtype mxfp8, and --dtype :store=bf16 by default for cross-architecture Ampere/Ada/Blackwell safety. Physical 16 GB RTX bench.py measurements pending; k2 functional serving and parity verified on RTX 3090 and DGX Spark."
+            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@a76ee6b0a1663f5901fce4f6a579afa250df65cb (all 11 0.25-step v4 .safetensors manifests 2.00..4.50 bpw, +0 B GPU VRAM calibration overrides; requires tesserax >=0.6.4). Inherited discrete CUDA sizing from 2026-12-04 tesserax v0.5.7 (21fe40bd) for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) (--manifest k2 --head-dtype int4_g32 --dtype :operand=bf16 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 1 --max-batch-rows 512 --reuse-prefix): weights 14,181,129,728 B (13.21 GiB), KV 1,577,689,088 B (1.47 GiB), scratch 151,289,856 B (0.14 GiB), discrete CUDA need 15,910,108,672 B (15.91 GB / 14.82 GiB; ~15.55 GiB est. live VRAM on a dedicated headless 16 GiB GPU with +0.73 GiB CUDA context overhead). If a desktop display shares VRAM, lower --kv-cache-tokens to 65536 (14.11 GiB disc); on 16 GB Blackwell cards (RTX 5080 / 5070 Ti / 5060 Ti 16GB), adding --weight-dtype mxfp8 saves 1.61 GiB and fits 256K (14.62 GiB disc) or --manifest bit225 (2.25 bpw). HF exported-overlay FP64 emulator KL at @a76ee6b0 (Q8_0 body/embed/head, BF16 decay/PLE vs BF16; not measured on served int4_g32/fp8 stack): WikiText 0.17418 (83.80% top-1), H2H 0.16832 (85.06%), held-out Final 0.35148 (81.93%). Omits --mtp, --weight-dtype mxfp8, and --dtype :store=bf16 by default for cross-architecture Ampere/Ada/Blackwell safety. Physical 16 GB RTX bench.py measurements pending; k2 v4 @a76ee6b0 passed stock tesserax v0.6.4 load and greedy generation check on CUDA."
           }
         ]
       }
@@ -7533,7 +7541,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-07T15:02:52-08:00",
+      "updated_at": "2026-12-08T05:13:26-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx5090",
@@ -7542,7 +7550,7 @@
         "variant": "Tessera · EXLR8 k4, MXFP8 dense, MTP-4, 256K FP8 KV (32 GB RTX)",
         "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1207 MTP) in EXLR8 k4 (4.00 bpw pmul1x-f16 routed experts, Blackwell MXFP8 dense, INT4 head, BF16 compute) on 1x NVIDIA RTX 5090 (32 GB, sm_120) with stock Tessera v0.6.4 (2c2d9771c), 6 sm_120 verify-band [lower].shape entries across 4 kernel rules, native MTP-4, guided=true, and model sampling defaults (T=0.7, think_temperature=1.0, top_p=0.95, top_k=20, min_p=0.05). Default 256K ctx / 256K FP8 KV (4 slots) + MTP-4 sizes at 26.59 GB (24.77 GiB, +6.08 GiB headroom; 25,705 MiB boot / 28,097 MiB peak VRAM) and reaches 600.5 structured / 434.7 JSON / 358.4 prose / 315.7 code tok/s C=1 (305.3 at 32K ctx), 778.0 C=2, 1,247.5 C=4, 17,584 / 14,011 / 13,336 / 10,810 tok/s cold prefill (2K/8K/32K/128K), 96.8% SparkDash Quality v2 (T=0 harness), 91/100 Tool Eval (T=0 harness), 24/24 server-default sampling validation (thinking on+off), 171K needle PASS, and RealMark RIPAL 2,628.8 Grade B- (C=1 2,992.5, C=2 3,439.9, C=4 1,764.8).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "35101689b2f1690ab8e05f55fdf99abe02a21687",
+        "weights_commit": "a76ee6b0a1663f5901fce4f6a579afa250df65cb",
         "tessera": {
           "backend": "cuda",
           "bytes": 26594989568,
@@ -7638,7 +7646,7 @@
                 "value": "H2H 0.06138 (92.47% top-1), WikiText 0.03335, Held-out Final 0.10810, Long 32K 0.02977 (not re-measured on v0.6.4 served stack)"
               }
             ],
-            "notes": "Verified 2026-12-07 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with stock released tesserax v0.6.4 (2c2d9771ce6d298d34c3fbbe3187a43de88754a0) and kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@35101689b2f1690ab8e05f55fdf99abe02a21687 (exlr8-manifest-k4.safetensors, 4.00 bpw pmul1x-f16, updated 1207 MTP drafter). Cold anonymous HF pull and compile from an empty HOME with zero HF tokens via --recipe <local dir> was verified on the pinned @35101689 snapshot at MTP-3 prior to selecting MTP-4 (62 GB pulled, 25,699 MiB VRAM, 485/691 spec accepted on a 663-token reply); all final MTP-4 benchmarks booted the locked recipe.toml (mtp=4, guided=true) via --recipe <local dir> on that same @35101689 snapshot. Sizing (tesserax v0.6.4 size, MTP-4 + 256K FP8 KV / 4 slots): weights 20.65 GiB (22,173,271,040 B), KV 3.58 GiB (3,840,512,512 B), scratch 0.54 GiB (581,206,016 B), total need 26,594,989,568 B (26.59 GB / 24.77 GiB, fits=true, +6.08 GiB headroom vs 30.85 GiB free). Live serve ready in 52.6 s (10.3 s load) at 25,705 MiB boot / 28,035 MiB SparkDash peak / 28,097 MiB RealMark peak (1 dec / 2 pf fallback sites). Offline check-kernels --arch sm_120 --max-spills 0 (effective sm_120a, nvrtc 13.1, ptxas 13.1): total=145, failed=2, spilling=2; 143/145 kernels compile at 0/0 B spills (including kernels targeted by the 6 [lower].shape entries across 4 kernel rules: fast_mm_mxfp8_sk, fast_mm_mxfp8_mx8_sk, picked_trellis_decode, fast_qsa_dense_attend), while 2 stock prefill kernels spill 8 B local stack (cuda_mxfp8_128_m3 8/8 B stores/loads; cuda_mxfp8_128_plain 4/8 B stores/loads). Official unmodified SparkDash (v0.6.4, guided=true, --decode-temperature 0.0, thinking=true, 400 max_tokens; aggregate /metrics delta across the full SparkDash run: 1,065,053/1,503,826 spec accepted = 70.8%, 3.90 tok/step): C=1 600.5 structured / 434.7 JSON / 358.4 prose / 315.7 code tok/s, 32K ctx 305.3 (C=1) / 561.1 (C=2), C=2 778.0 structured / 605.9 code / 575.6 JSON / 565.4 prose, C=4 1,247.5 structured / 1,032.7 JSON / 960.7 code / 754.4 prose; cold prefill (cachedTokens=0) 17,584 (2K) / 14,011 (8K) / 13,336 (32K) / 10,810 (128K) tok/s; Quality v2 (T=0 greedy harness default, seed=1234, 1,238 items, C=4) 96.8% overall [95.8, 97.6] (QA 98.0%, Reason 99.5%, Arith 99.0%, Track 97.0%, GSM8K 99.5%, MMLU-Pro 87.8%, 0 errors); Tool Eval (T=0 greedy harness default, seed=42, regular, 69 scenarios, C=4) 91/100 Excellent (58 pass, 10 partial, 1 fail). Separate probes on the locked MTP-4 server: guided strict json_schema returned exact {\"status\":\"ok\",\"count\":42}, and a single T=0.0 min_tokens=400 probe completed 400 tokens at 458.4 tok/s server-side (330.03 tok/s E2E; /metrics reported 0 per-request spec delta on that probe). A 24-trial bounded server-default sampling validation (zero client sampling overrides; 12 prompts x thinking ON and OFF, max_tokens=1536) passed 24/24 (0 loops, 0 truncations, 6/6 JSON valid, 5,652/10,510 spec accepted). 171K needle-in-a-haystack (171,073 prompt tokens) passed exact passkey recall in 15.86 s. Official RealMark (kindlingai/realmark 957f600, C=1, 2, 4 --probe, server-default temperature, enable_thinking=false per thinking-model SOP): RIPAL 2,628.8 Grade B- (C=1 2,992.5 at 252.8 t/s decode / 72.1% C-, C=2 3,439.9 at 369.2 t/s / 86.6% B, C=4 1,764.8 at 423.0 t/s / 88.6% B+; 16/16 done on all 3 lanes, 0 API errors; C=4 333K total context exceeds the 256K KV pool causing prefix re-prefill on 20/44 turns; min host MemAvailable 77.19 GiB). Four-suite KL numbers are inherited 2026-12-06 HF weights-bundle measurements (not re-measured on the v0.6.4 served stack)."
+            "notes": "Verified 2026-12-07 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with stock released tesserax v0.6.4 (2c2d9771ce6d298d34c3fbbe3187a43de88754a0) and kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@35101689b2f1690ab8e05f55fdf99abe02a21687 (exlr8-manifest-k4.safetensors, 4.00 bpw pmul1x-f16, updated 1207 MTP drafter). Re-pinned 2026-12-08 to byte-identical k4 manifest and weights at kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@a76ee6b0a1663f5901fce4f6a579afa250df65cb (all 11 0.25-step v4 .safetensors manifests 2.00..4.50 bpw; k4 manifest and all dense, expert, MTP, and PLE files are SHA256-identical to @35101689). Cold anonymous HF pull and compile from an empty HOME with zero HF tokens via --recipe <local dir> was verified on the pinned @35101689 snapshot at MTP-3 prior to selecting MTP-4 (62 GB pulled, 25,699 MiB VRAM, 485/691 spec accepted on a 663-token reply); all final MTP-4 benchmarks booted the locked recipe.toml (mtp=4, guided=true) via --recipe <local dir> on that same @35101689 snapshot. Sizing (tesserax v0.6.4 size, MTP-4 + 256K FP8 KV / 4 slots): weights 20.65 GiB (22,173,271,040 B), KV 3.58 GiB (3,840,512,512 B), scratch 0.54 GiB (581,206,016 B), total need 26,594,989,568 B (26.59 GB / 24.77 GiB, fits=true, +6.08 GiB headroom vs 30.85 GiB free). Live serve ready in 52.6 s (10.3 s load) at 25,705 MiB boot / 28,035 MiB SparkDash peak / 28,097 MiB RealMark peak (1 dec / 2 pf fallback sites). Offline check-kernels --arch sm_120 --max-spills 0 (effective sm_120a, nvrtc 13.1, ptxas 13.1): total=145, failed=2, spilling=2; 143/145 kernels compile at 0/0 B spills (including kernels targeted by the 6 [lower].shape entries across 4 kernel rules: fast_mm_mxfp8_sk, fast_mm_mxfp8_mx8_sk, picked_trellis_decode, fast_qsa_dense_attend), while 2 stock prefill kernels spill 8 B local stack (cuda_mxfp8_128_m3 8/8 B stores/loads; cuda_mxfp8_128_plain 4/8 B stores/loads). Official unmodified SparkDash (v0.6.4, guided=true, --decode-temperature 0.0, thinking=true, 400 max_tokens; aggregate /metrics delta across the full SparkDash run: 1,065,053/1,503,826 spec accepted = 70.8%, 3.90 tok/step): C=1 600.5 structured / 434.7 JSON / 358.4 prose / 315.7 code tok/s, 32K ctx 305.3 (C=1) / 561.1 (C=2), C=2 778.0 structured / 605.9 code / 575.6 JSON / 565.4 prose, C=4 1,247.5 structured / 1,032.7 JSON / 960.7 code / 754.4 prose; cold prefill (cachedTokens=0) 17,584 (2K) / 14,011 (8K) / 13,336 (32K) / 10,810 (128K) tok/s; Quality v2 (T=0 greedy harness default, seed=1234, 1,238 items, C=4) 96.8% overall [95.8, 97.6] (QA 98.0%, Reason 99.5%, Arith 99.0%, Track 97.0%, GSM8K 99.5%, MMLU-Pro 87.8%, 0 errors); Tool Eval (T=0 greedy harness default, seed=42, regular, 69 scenarios, C=4) 91/100 Excellent (58 pass, 10 partial, 1 fail). Separate probes on the locked MTP-4 server: guided strict json_schema returned exact {\"status\":\"ok\",\"count\":42}, and a single T=0.0 min_tokens=400 probe completed 400 tokens at 458.4 tok/s server-side (330.03 tok/s E2E; /metrics reported 0 per-request spec delta on that probe). A 24-trial bounded server-default sampling validation (zero client sampling overrides; 12 prompts x thinking ON and OFF, max_tokens=1536) passed 24/24 (0 loops, 0 truncations, 6/6 JSON valid, 5,652/10,510 spec accepted). 171K needle-in-a-haystack (171,073 prompt tokens) passed exact passkey recall in 15.86 s. Official RealMark (kindlingai/realmark 957f600, C=1, 2, 4 --probe, server-default temperature, enable_thinking=false per thinking-model SOP): RIPAL 2,628.8 Grade B- (C=1 2,992.5 at 252.8 t/s decode / 72.1% C-, C=2 3,439.9 at 369.2 t/s / 86.6% B, C=4 1,764.8 at 423.0 t/s / 88.6% B+; 16/16 done on all 3 lanes, 0 API errors; C=4 333K total context exceeds the 256K KV pool causing prefix re-prefill on 20/44 turns; min host MemAvailable 77.19 GiB). Four-suite KL numbers are inherited 2026-12-06 HF weights-bundle measurements (not re-measured on the v0.6.4 served stack)."
           },
           {
             "id": "k4-mxfp8-512k-fp8",
