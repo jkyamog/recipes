@@ -6277,33 +6277,121 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-spark",
         "status": "stable",
         "title": "Qwen4-35B-A3B",
-        "variant": "Tessera · EXLR8 k4, MXFP8 dense, 2M FP8 KV, DFlash2",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1M context) in EXLR8 k4 (4.00 bpw pmul1x-f16 routed experts, MXFP8 dense, INT4 head, BF16 compute) on 1x NVIDIA DGX Spark (GB10, 128 GB unified, sm_121) with stock Tessera v0.6.5 (77396b67d), the DFlash2 drafter (kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4), 23 sm_121-scoped GB10 launch knobs, and phase-aware model sampling defaults (T=0.7, think_temperature=1.0, top_p=0.95, top_k=20, min_p=0.05). Default 1M ctx / 2M FP8 KV (8 slots) + DFlash2 sizes at 47.37 GB (44.12 GiB, +72.15 GiB estimated headroom), reaches 193.0 structured / 133.1 JSON / 135.8 code / 101.1 prose tok/s C=1 (169.6 at 32K ctx), 406.4 C=2, 500.3 C=4, 799.7 C=8, 3,793 / 3,598 / 3,503 / 3,337 tok/s cold prefill (2K-128K), 92/100 Tool Eval (greedy T=0.0), 128K needle PASS, and 2,126.3 B- RealMark (C=1, 2, 4, server-default T=0.7).",
+        "variant": "Tessera · EXLR8 k4, MXFP8 dense + head, 2M FP8 KV, DFlash2",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, ViT, native 1M context) in EXLR8 k4 (MXFP8 dense and head, BF16 compute) on 1x NVIDIA DGX Spark (GB10, 128 GB unified, sm_121) with tesserax v0.6.6 and the DFlash2 drafter. Host RAM options: Full 40.96 GB BF16 PLE (@161790ba, default) or Small 10.56 GB nf4_row PLE (@1466d791, --profile small). Default 1M ctx / 2M FP8 KV (8 slots) sizes at 47.85 GB, reaches 217.0 structured / 113.0 JSON / 133.5 code / 98.7 prose tok/s C=1 (163.3 at 32K ctx), 393.0 C=2, 486.0 C=4, 760.1 C=8, 5,008 / 4,638 / 4,526 / 4,169 tok/s cold prefill (2K-128K), 97.1% Quality v2 (1,238 items), 92/100 Tool Eval, and 2,106.8 B- RealMark (C=1, 2, 4).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
         "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
         "tessera": {
           "backend": "cuda",
-          "bytes": 47368602816,
-          "tesserax": ">=0.6.5"
+          "bytes": 47845377216,
+          "tesserax": ">=0.6.6"
         },
         "hardware": "DGX Spark (GB10)",
         "stack": [
           "Tessera",
           "exlr8",
           "MXFP8",
-          "INT4 head",
+          "MXFP8 head",
           "FP8 KV",
           "DFlash2",
           "Vision"
         ],
-        "default_config": "k4-mxfp8-dflash2-2m-fp8",
+        "default_config": "k4-mxfp8-dflash2-2m-fp8-v066",
         "configs": [
+          {
+            "id": "k4-mxfp8-dflash2-2m-fp8-v066",
+            "label": "EXLR8 k4 · MXFP8 + head · DFlash2 · 2M FP8 KV · 8 slots",
+            "nodes": 1,
+            "max_context": 1048576,
+            "kv_pool_tokens": 2097152,
+            "max_concurrent": 8,
+            "decode": {
+              "code": 133.5,
+              "prose": 98.7,
+              "structured": 217.0
+            },
+            "decode_extra": {
+              "json": 113,
+              "structured_32k": 163.3
+            },
+            "prefill": [
+              {
+                "context": 2048,
+                "tps": 5008
+              },
+              {
+                "context": 8192,
+                "tps": 4638
+              },
+              {
+                "context": 32768,
+                "tps": 4526
+              },
+              {
+                "context": 131072,
+                "tps": 4169
+              }
+            ],
+            "concurrency": [
+              {
+                "streams": 1,
+                "aggregate_tps": 217.0
+              },
+              {
+                "streams": 2,
+                "aggregate_tps": 393.0
+              },
+              {
+                "streams": 4,
+                "aggregate_tps": 486.0
+              },
+              {
+                "streams": 8,
+                "aggregate_tps": 760.1
+              }
+            ],
+            "quality": [
+              {
+                "name": "SparkDash Quality v2 (greedy T=0.0 harness, C=8, full 1,238 items)",
+                "value": "97.1% (95% CI 96.2-97.9%): QA 98.7%, Reasoning 99%, Arithmetic 100%, State tracking 98%, GSM8K 99.5%, MMLU-Pro 87.4% (15 of 300 hit max tokens, not scored); 0 errors"
+              },
+              {
+                "name": "SparkDash Tool Eval (greedy T=0.0 harness, 69 scenarios, regular preset)",
+                "value": "92 / 100 (Excellent, deployability 80, 58 pass / 11 partial / 0 fail)"
+              },
+              {
+                "name": "RealMark C=1, 2, 4 (--probe, thinking OFF, server-default T=0.7)",
+                "value": "2,106.8 B- (C=1 1,748.8 at 74.4 t/s, 100K ctx, 73.8% C; C=2 2,148.3 at 114.1 t/s agg, 174K ctx, 85% B; C=4 2,489.1 at 173.0 t/s agg, 323K ctx, 89.8% B+; 16/16 per lane; DFlash2 42.0% accept / 1.72 tok/step)"
+              },
+              {
+                "name": "Needle recall",
+                "value": "found at 128K (101,175 prompt tokens in 22.71 s) and 32K (25,366 tokens in 6.76 s)"
+              },
+              {
+                "name": "Prefix reuse",
+                "value": "99.3% cached (2.879 s -> 0.632 s)"
+              },
+              {
+                "name": "Vision",
+                "value": "64x64 probe PASS ('red', 2.54 s)"
+              },
+              {
+                "name": "Memory fit & kernels (tesserax v0.6.6 size + check-kernels, on-box GB10)",
+                "value": "47.85 GB (44.56 GiB) unified need (fits=true, 72.55 GiB headroom); run min MemAvailable 60.89 GiB across 787 ~5s samples; 206/206 sm_121a kernels OK, 0 spilling"
+              },
+              {
+                "name": "Small PLE (--profile small, @1466d791, same v0.6.6 battery)",
+                "value": "Decode 235.5 structured / 123.7 JSON / 141.4 code / 102.6 prose tok/s C=1; prefill 5,100 / 4,630 / 4,520 / 4,176 tok/s; Quality v2 97.1% (1,238 items); Tool Eval 91/100 (57 pass / 11 partial / 1 fail); RealMark 2,001.6 C (C=1 1,762.3, C=2 2,195.9; C=4 stopped at about 471K total context after 2 replies ran on to the 2,048 max-token limit and counted as failed tasks, 15/16 done; match 73.7% at C=2 and 78.9% at C=4 vs 85% and 89.8% for Full PLE, one run per arm); 128K and 32K needle PASS; prefix reuse 99.3%"
+              }
+            ],
+            "notes": "Verified 2026-12-08 PT on 1x NVIDIA DGX Spark (GB10 sm_121a, 128 GB unified) with official released tesserax v0.6.6 (ea686aa) booted from this recipe.toml via tesserax --recipe <dir> serve with no extra flags (default profile: kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba, 40.96 GB BF16 PLE, MXFP8 head, DFlash2 drafter kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2). SparkDash DFlash2 acceptance 72.3% (1,089,390 / 1,506,602), 5.12 tok/step. Ready in 172.8 s."
+          },
           {
             "id": "k4-mxfp8-dflash2-2m-fp8",
             "label": "EXLR8 k4 · MXFP8 dense · DFlash2 · 2M FP8 KV · 8 slots",
@@ -6541,7 +6629,7 @@
       "count": 2,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-2x-spark",
@@ -6676,21 +6764,21 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-16gb",
         "status": "stable",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera Metal · EXLR8 k2, INT4_G32 dense, Q4_0 head, 64K FP8 KV (16 GB Mac, text-only)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB NVMe-streamed PLE n-gram table, text-only by default via --vision-path off) in EXLR8 k2 (2 bpw mul1 routed experts, INT4_G32 dense projections, Q4_0 unembed head, host-streamed embed_tokens, 64K FP8 KV, 2 slots, prefix reuse) sized and hillclimbed for 16 GB Apple Silicon Macs (Mac mini M4, MacBook Pro M2/M3/M4, MacBook Air 16 GB) with native Tessera Metal: 11.06 GB (10.31 GiB) Metal working-set need (9.54 GiB live resident, 9.67 GiB peak boot under TESSERA_MEMORY=11453246122). Verified live on Apple M4 (10-core, 32.3 tok/s code, 40.5 tok/s C=2, 202 tok/s prefill) and Apple M2 Max (30-core, msl_bfloat=false, 52.2 tok/s code, 58.8 tok/s C=2, 358 tok/s prefill), plus compact (10.60 GB, 32K) and vision (11.29 GB, 16K + ViT) profiles.",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 10.56 GB nf4_row PLE n-gram table by default via @1466d791 with optional 40.96 GB BF16 PLE via --profile full, text-only by default via --vision-path off) in EXLR8 k2 (2 bpw mul1 routed experts, INT4_G32 dense projections, Q4_0 unembed head, host-streamed embed_tokens, 64K FP8 KV, 2 slots, prefix reuse) sized and hillclimbed for 16 GB Apple Silicon Macs (Mac mini M4, MacBook Pro M2/M3/M4, MacBook Air 16 GB) with native Tessera Metal: 11.06 GB (10.31 GiB) Metal working-set need (9.54 GiB live resident, 9.67 GiB peak boot under TESSERA_MEMORY=11453246122). Verified live on Apple M4 (10-core, 32.3 tok/s code, 40.5 tok/s C=2, 202 tok/s prefill) and Apple M2 Max (30-core, msl_bfloat=false, 52.2 tok/s code, 58.8 tok/s C=2, 358 tok/s prefill), plus compact (10.60 GB, 32K), vision (11.29 GB, 16K + ViT), and full (40.96 GB BF16 PLE) profiles.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
+        "weights_commit": "1466d79114ed2ba5f14226b1fa79220a3531eaf7",
         "supports_vision": false,
         "tessera": {
           "backend": "metal",
           "bytes": 11064995328,
-          "tesserax": ">=0.6.4"
+          "tesserax": ">=0.6.6"
         },
         "hardware": "Apple Silicon Mac (16 GB)",
         "stack": [
@@ -6764,7 +6852,7 @@
               },
               {
                 "name": "Optional profiles (tesserax --profile)",
-                "value": "compact: 10.60 GB (32K, 1 slot) · vision: 11.29 GB (16K, 1 slot + ViT)"
+                "value": "compact: 10.60 GB (32K, 1 slot) · vision: 11.29 GB (16K, 1 slot + ViT) · full: 40.96 GB BF16 PLE (@161790ba)"
               },
               {
                 "name": "M4 & M2 live verification",
@@ -6779,7 +6867,7 @@
                 "value": "mw-KL 0.2394 (87.89% top-1, WikiText-2 PPL 7.412, +3.33%)"
               }
             ],
-            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761 (EXLR8 v4 single-file .safetensors manifests; requires tesserax >=0.6.4). Speed and memory measurements below were verified & hillclimbed 2026-12-06 on physical Apple M4 Mac mini (10-core Metal 4 GPU, applegpu_g16g, 120 GB/s) and physical Apple M2 Max MacBook Pro (30-core Metal 4 GPU, applegpu_g14s, msl_bfloat=false, 400 GB/s) under strict 16 GB Metal cap (TESSERA_MEMORY=11453246122) with Tessera PR #2352 (51524fef) + PR #2353 (243e72eb) combined build fb21408f on the historical 2026-12-04 k2 snapshot. Primary decode/concurrency/prefill numbers above are measured on the entry-tier 10-core Apple M4 Mac mini (bench.py --effort off, 4 runs, strict 16 GB cap, active desktop): 32.3 code / 32.0 prose / 31.9 structured / 31.7 counting tok/s C=1 (+1.8% vs pre-PR #2353 22416233; 27.4 / 26.5 tok/s decode after 8K / 32K prefill), 40.5 tok/s C=2, 202 / 200 tok/s cold prefill at 8K / 32K (0.51 s / 0.61 s cached TTFT), peak_device_used 10,381,787,136 B (9.67 GiB), live resident 9.54 GiB, 0 fallback sites. On Apple M2 Max (applegpu_g14s, msl_bfloat=false): 52.2 code / 51.7 prose / 52.4 structured / 51.9 counting tok/s C=1 (+6.8% vs 22416233), 58.8 tok/s C=2 (+4.0%), 358 / 357 tok/s cold prefill at 8K / 32K (0.36 s / 0.50 s cached TTFT, 39.4 / 36.6 tok/s decode after 8K / 32K). On Apple M5 Ultra reference host: 100.0 code / 99.1 prose / 100.9 structured tok/s C=1, 128.7 tok/s C=2, 1,283 / 1,302 tok/s prefill. Portable [lower].shape (block_metal:small_n=8192, picked_trellis_metal:dec_split_goal=256, metal_replay:first_chunk=80) wins across M4, M2 Max, and M5 Ultra without the -1.5% (M4) / -5.6% (M2) regression seen with first_chunk=128."
+            "notes": "Updated 2026-12-08 to default to Small 10.56 GB nf4_row PLE at kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7 (-30.40 GB / -74.2% disk & host RAM vs 40.96 GB BF16 PLE, 0 B Metal working-set delta; requires tesserax >=0.6.6; Full 40.96 GB BF16 PLE remains available via --profile full at @161790ba2d977a2e954fbef3b63a50f693418761). Speed and memory measurements below were verified & hillclimbed 2026-12-06 on physical Apple M4 Mac mini (10-core Metal 4 GPU, applegpu_g16g, 120 GB/s) and physical Apple M2 Max MacBook Pro (30-core Metal 4 GPU, applegpu_g14s, msl_bfloat=false, 400 GB/s) under strict 16 GB Metal cap (TESSERA_MEMORY=11453246122) with Tessera PR #2352 (51524fef) + PR #2353 (243e72eb) combined build fb21408f on the historical 2026-12-04 k2 snapshot. Primary decode/concurrency/prefill numbers above are measured on the entry-tier 10-core Apple M4 Mac mini (bench.py --effort off, 4 runs, strict 16 GB cap, active desktop): 32.3 code / 32.0 prose / 31.9 structured / 31.7 counting tok/s C=1 (+1.8% vs pre-PR #2353 22416233; 27.4 / 26.5 tok/s decode after 8K / 32K prefill), 40.5 tok/s C=2, 202 / 200 tok/s cold prefill at 8K / 32K (0.51 s / 0.61 s cached TTFT), peak_device_used 10,381,787,136 B (9.67 GiB), live resident 9.54 GiB, 0 fallback sites. On Apple M2 Max (applegpu_g14s, msl_bfloat=false): 52.2 code / 51.7 prose / 52.4 structured / 51.9 counting tok/s C=1 (+6.8% vs 22416233), 58.8 tok/s C=2 (+4.0%), 358 / 357 tok/s cold prefill at 8K / 32K (0.36 s / 0.50 s cached TTFT, 39.4 / 36.6 tok/s decode after 8K / 32K). On Apple M5 Ultra reference host: 100.0 code / 99.1 prose / 100.9 structured tok/s C=1, 128.7 tok/s C=2, 1,283 / 1,302 tok/s prefill. Portable [lower].shape (block_metal:small_n=8192, picked_trellis_metal:dec_split_goal=256, metal_replay:first_chunk=80) wins across M4, M2 Max, and M5 Ultra without the -1.5% (M4) / -5.6% (M2) regression seen with first_chunk=128."
           }
         ]
       }
@@ -6794,20 +6882,20 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-mini-m4",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera Metal · EXLR8 k2, Q4_0 head, 128K FP8 KV (24 GB Mac)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB NVMe-streamed PLE n-gram table, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, Q4_0 unembed head, 128K FP8 KV, 2 slots, prefix reuse) sized for 24 GB Apple Silicon Macs (Mac mini M4, MacBook Pro 24 GB) with native Tessera Metal: 17.13 GB (15.95 GiB) Metal working-set need via tesserax v0.5.7 size, leaving ~1.94 GB Metal headroom inside a 19.07 GB working set and ~7 GB unified RAM for macOS and NVMe-streamed PLE reads.",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 10.56 GB nf4_row PLE n-gram table by default via @1466d791 with optional 40.96 GB BF16 PLE via --profile full, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, Q4_0 unembed head, 128K FP8 KV, 2 slots, prefix reuse) sized for 24 GB Apple Silicon Macs (Mac mini M4, MacBook Pro 24 GB) with native Tessera Metal: 17.13 GB (15.95 GiB) Metal working-set need via tesserax v0.5.7 size, leaving ~1.94 GB Metal headroom inside a 19.07 GB working set and ~7 GB unified RAM for macOS and NVMe-streamed PLE reads.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
+        "weights_commit": "1466d79114ed2ba5f14226b1fa79220a3531eaf7",
         "tessera": {
           "backend": "metal",
           "bytes": 17127611904,
-          "tesserax": ">=0.6.4"
+          "tesserax": ">=0.6.6"
         },
         "hardware": "Mac mini (M4)",
         "stack": [
@@ -6841,7 +6929,7 @@
                 "value": "448/448 files OK at @161790ba"
               }
             ],
-            "notes": "Re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761 (EXLR8 v4 single-file .safetensors manifests; requires tesserax >=0.6.4). Inherited Metal sizing from 2026-12-04 on Apple Silicon Metal with tesserax v0.5.7 (21fe40bd) for stock 24 GB Macs (19.07 GB recommended Metal working set) using --manifest k2 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 2 --max-batch-rows 512 --reuse-prefix: weights 14,181,129,728 B (13.21 GiB), KV 1,643,855,872 B (1.53 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 17,127,611,904 B (17.13 GB / 15.95 GiB). The 40.96 GB Layer-1 PLE table streams on demand from Apple internal NVMe via 4 KiB-aligned reads without occupying GPU working set. Omits --mtp on 24 GB Macs to stay inside the 19.07 GB Metal limit. Marked experimental pending live bench.py measurements on 24 GB Mac mini M4."
+            "notes": "Updated 2026-12-08 to default to Small 10.56 GB nf4_row PLE at kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7 (-30.40 GB / -74.2% disk & host RAM vs 40.96 GB BF16 PLE, 0 B Metal working-set delta; requires tesserax >=0.6.6; Full 40.96 GB BF16 PLE remains available via --profile full at @161790ba2d977a2e954fbef3b63a50f693418761). Inherited Metal sizing from 2026-12-04 on Apple Silicon Metal with tesserax v0.5.7 (21fe40bd) for stock 24 GB Macs (19.07 GB recommended Metal working set) using --manifest k2 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 131072 --kv-cache-tokens 131072 --slots 2 --max-batch-rows 512 --reuse-prefix: weights 14,181,129,728 B (13.21 GiB), KV 1,643,855,872 B (1.53 GiB), scratch 285,507,584 B (0.27 GiB), load_copy 1,017,118,720 B (0.95 GiB), need 17,127,611,904 B (17.13 GB / 15.95 GiB). The Layer-1 PLE table (10.56 GB nf4_row by default, or 40.96 GB BF16 via --profile full) streams on demand from Apple internal NVMe via 4 KiB-aligned reads without occupying GPU working set. Omits --mtp on 24 GB Macs to stay inside the 19.07 GB Metal limit. Marked experimental pending live bench.py measurements on 24 GB Mac mini M4."
           }
         ]
       }
@@ -6856,20 +6944,20 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-mini-m4-pro",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera Metal · EXLR8 k3, Q4_0 head, 256K FP8 KV (32-48 GB Mac)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) in EXLR8 k3 (3 bpw mul1 routed experts, Q4_0 unembed head, 256K FP8 KV, 4 slots, prefix reuse) sized for 32-48 GB Apple Silicon Macs (M2/M3/M4 Pro and Max) with native Tessera Metal: 21.28 GB (19.82 GiB) tesserax size need (+5.52 GB headroom inside a 26.80 GB Metal working set on 32 GB Macs), or 23.27 GB with optional native --mtp 2 at 128K FP8 KV. Measured on a Mac mini (M4 Pro): 34.2 tok/s single-stream decode, 81.8 tok/s across 4 streams, 419-438 tok/s cold prefill to 128K.",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 10.56 GB nf4_row host PLE n-gram table by default via @1466d791 with optional 40.96 GB BF16 PLE via --profile full, ViT, native MTP) in EXLR8 k3 (3 bpw mul1 routed experts, Q4_0 unembed head, 256K FP8 KV, 4 slots, prefix reuse) sized for 32-48 GB Apple Silicon Macs (M2/M3/M4 Pro and Max) with native Tessera Metal: 21.28 GB (19.82 GiB) tesserax size need (+5.52 GB headroom inside a 26.80 GB Metal working set on 32 GB Macs), or 23.27 GB with optional native --mtp 2 at 128K FP8 KV. Measured on a Mac mini (M4 Pro): 34.2 tok/s single-stream decode, 81.8 tok/s across 4 streams, 419-438 tok/s cold prefill to 128K.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
-        "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
+        "weights_commit": "1466d79114ed2ba5f14226b1fa79220a3531eaf7",
         "tessera": {
           "backend": "metal",
           "bytes": 21283790336,
-          "tesserax": ">=0.6.4"
+          "tesserax": ">=0.6.6"
         },
         "hardware": "Mac mini (M4 Pro)",
         "stack": [
@@ -6942,7 +7030,7 @@
                 "value": "found at 128K"
               }
             ],
-            "notes": "Measured 2026-12-08 on Apple Mac mini (M4 Pro, 64 GB unified memory) with tesserax v0.6.5 (77396b67) serving this folder's recipe.toml unchanged (re-pinned 2026-12-08 to kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761, weight-identical to the measured v4 snapshot; --manifest k3 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 512 --reuse-prefix). Harness: gr8 bench/bench.py (ccce11e) --stages info,decode,concurrency,prefill,correct --streams 1,2,4, default level, no clock control (macOS). Decode: 512 tokens, 6 runs, T=0. Checks PASS: count to 200 (3/3), prompt cache (444 of 445 cached), needle at 128K (131,258 tokens), 0 suspect replies. Cached TTFT: 0.29 s (8K), 0.31 s (32K), 0.55 s (128K). Memory: tesserax v0.6.5 size need 21,283,790,336 B (weights 17,190,542,848 B, KV 3,521,675,264 B, scratch 285,507,584 B, load_copy 286,064,640 B); peak server RSS 20.5 GB. Speed was measured on a 64 GB Mac; the 32 GB fit is from tesserax size against the 26.80 GB Metal working set of a 32 GB M2 Max. KL figures are the model card's weights-bundle KL vs BF16 measurements for the k3 manifest, not served-stack measurements.",
+            "notes": "Updated 2026-12-08 to default to Small 10.56 GB nf4_row PLE at kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7 (-30.40 GB / -74.2% disk & host RAM vs 40.96 GB BF16 PLE, 0 B Metal working-set delta; requires tesserax >=0.6.6; Full 40.96 GB BF16 PLE remains available via --profile full at @161790ba2d977a2e954fbef3b63a50f693418761). Speed measurements below were measured 2026-12-08 on Apple Mac mini (M4 Pro, 64 GB unified memory) with tesserax v0.6.5 (77396b67) on the Full BF16 PLE v4 snapshot (@161790ba, --manifest k3 --head-dtype q4_0 --kv-dtype fp8 --max-model-len 262144 --kv-cache-tokens 262144 --slots 4 --max-batch-rows 512 --reuse-prefix). Harness: gr8 bench/bench.py (ccce11e) --stages info,decode,concurrency,prefill,correct --streams 1,2,4, default level, no clock control (macOS). Decode: 512 tokens, 6 runs, T=0. Checks PASS: count to 200 (3/3), prompt cache (444 of 445 cached), needle at 128K (131,258 tokens), 0 suspect replies. Cached TTFT: 0.29 s (8K), 0.31 s (32K), 0.55 s (128K). Memory: tesserax v0.6.5 size need 21,283,790,336 B (weights 17,190,542,848 B, KV 3,521,675,264 B, scratch 285,507,584 B, load_copy 286,064,640 B); peak server RSS 20.5 GB. Speed was measured on a 64 GB Mac; the 32 GB fit is from tesserax size against the 26.80 GB Metal working set of a 32 GB M2 Max. KL figures are the model card's weights-bundle KL vs BF16 measurements for the k3 manifest, not served-stack measurements.",
             "decode_ci95": {
               "code": [
                 34.2,
@@ -7134,20 +7222,20 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-studio",
         "status": "stable",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera Metal · EXLR8 k4, Q4_0 head, 1M BF16 KV, Prefix Reuse + MTP-3 (64-256 GB Mac)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1M context, native MTP) in calibrated EXLR8 k4 (4 bpw routed experts, Q4_0 unembed head, 1M ctx / 1M BF16 KV, 8 slots, prefix reuse, model sampling defaults) on 1x Mac Studio (Apple M5 Ultra, Metal 4): 102.2 code / 100.9 prose / 102.3 structured / 101.3 counting tok/s non-MTP (C=2 175.6 / C=4 284.3 / C=8 390.9 tok/s aggregate, 3,688 / 3,842 / 3,675 tok/s cold prefill at 8K/32K/128K, 0.09–0.21 s cached TTFT, 60.4 tok/s post-128K decode, 128K needle PASS, 49.83 GB Metal working set fitting 64–256 GB Macs) and 158.1 code / 132.7 prose / 172.7 structured / 171.6 counting tok/s (C=2 217.9 / C=4 258.8 / C=8 223.5 tok/s, 3,441 / 3,564 / 3,397 tok/s prefill, 0.09–0.21 s cached TTFT, 67.0 tok/s post-128K decode, 55.01 GB working set) with --profile mtp (native MTP-3 adaptive + 1M BF16 KV).",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, auto host-RAM PLE selection: 40.96 GB BF16 PLE on >=96 GB Macs via @161790ba or 10.56 GB nf4_row PLE on 64 GB Macs via @1466d791, ViT, native 1M context, native MTP) in calibrated EXLR8 k4 (4 bpw routed experts, Q4_0 unembed head, 1M ctx / 1M BF16 KV, 8 slots, prefix reuse, model sampling defaults) on 1x Mac Studio (Apple M5 Ultra, Metal 4): 102.2 code / 100.9 prose / 102.3 structured / 101.3 counting tok/s non-MTP (C=2 175.6 / C=4 284.3 / C=8 390.9 tok/s aggregate, 3,688 / 3,842 / 3,675 tok/s cold prefill at 8K/32K/128K, 0.09–0.21 s cached TTFT, 60.4 tok/s post-128K decode, 128K needle PASS, 49.83 GB Metal working set fitting 64–256 GB Macs) and 158.1 code / 132.7 prose / 172.7 structured / 171.6 counting tok/s (C=2 217.9 / C=4 258.8 / C=8 223.5 tok/s, 3,441 / 3,564 / 3,397 tok/s prefill, 0.09–0.21 s cached TTFT, 67.0 tok/s post-128K decode, 55.01 GB working set) with --profile mtp (native MTP-3 adaptive + 1M BF16 KV; --profile mtp-small pairs MTP-3 with 10.56 GB nf4_row PLE).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
         "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
         "tessera": {
           "backend": "metal",
           "bytes": 49831271936,
-          "tesserax": ">=0.6.4"
+          "tesserax": ">=0.6.6"
         },
         "hardware": "Mac Studio (Apple Silicon)",
         "stack": [
@@ -7274,20 +7362,20 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx3090",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera · EXLR8 k3 & bit250, INT4 head, 256K FP8 KV, MTP-2 (24 GB RTX)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native MTP) on 1x NVIDIA RTX 3090 (24 GB, sm_86) with Tessera >=0.6.4 (safe for Ampere and Ada without mxfp8 or :store=bf16), re-pinned 2026-12-08 to @161790ba (all 11 EXLR8 v4 .safetensors manifests, +0 B extra GPU VRAM at load; weight-identical to measured v4 snapshot; v0.6.4 load/greedy check PASS). Historical 2026-12-04 live RTX 3090 measurements: EXLR8 k3 default fits 256K (262,144) pooled FP8 KV across 4 slots in 21,376 MiB live VRAM (+3.12 GiB free) at 126.3 code / 126.4 prose tok/s, 4,498 tok/s 32K prefill, and 202.9 tok/s at C=4; EXLR8 bit250 (2.50 bpw) with native --mtp 2 fits 256K / 4 slots in 22,566 MiB live VRAM (+1.96 GiB free) at 199.6 code / 181.3 prose / 178.3 C=4 and 4,242 tok/s 32K prefill; k3 + --mtp 2 fits 128K / 4 slots in 22,612 MiB (194.1 code) and k2 + --mtp 2 fits 256K / 4 slots in 20,652 MiB (200.6 code). HF @161790ba weights-bundle KL vs BF16 (Q8_0 body/embed/head, not served stack): k3 WikiText 0.06917 / H2H 0.08787 / Final 0.16579; bit250 0.10982 / 0.12249 / 0.24814; k2 0.17418 / 0.16832 / 0.35148. Historical 2026-12-04 baseline 64-row mw-KL: k3 0.0893 (live 3090 0.0888; 3090 flags 0.0953), bit250 0.1725 (3090 flags 0.1793).",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, auto host-RAM PLE selection: 40.96 GB BF16 PLE on >=64 GB host RAM via @161790ba or 10.56 GB nf4_row PLE on 16-48 GB hosts via @1466d791, ViT, native MTP) on 1x NVIDIA RTX 3090 (24 GB, sm_86) with Tessera >=0.6.6 (safe for Ampere and Ada without mxfp8 or :store=bf16), re-pinned 2026-12-08 to @161790ba / @1466d791 (all 11 EXLR8 v4 .safetensors manifests, +0 B extra GPU VRAM at load; weight-identical to measured v4 snapshot; v0.6.4 load/greedy check PASS on @161790ba; @1466d791 needs >=0.6.6). Historical 2026-12-04 live RTX 3090 measurements: EXLR8 k3 default fits 256K (262,144) pooled FP8 KV across 4 slots in 21,376 MiB live VRAM (+3.12 GiB free) at 126.3 code / 126.4 prose tok/s, 4,498 tok/s 32K prefill, and 202.9 tok/s at C=4; EXLR8 bit250 (2.50 bpw) with native --mtp 2 fits 256K / 4 slots in 22,566 MiB live VRAM (+1.96 GiB free) at 199.6 code / 181.3 prose / 178.3 C=4 and 4,242 tok/s 32K prefill; k3 + --mtp 2 fits 128K / 4 slots in 22,612 MiB (194.1 code) and k2 + --mtp 2 fits 256K / 4 slots in 20,652 MiB (200.6 code). HF @161790ba weights-bundle KL vs BF16 (Q8_0 body/embed/head, not served stack): k3 WikiText 0.06917 / H2H 0.08787 / Final 0.16579; bit250 0.10982 / 0.12249 / 0.24814; k2 0.17418 / 0.16832 / 0.35148. Historical 2026-12-04 baseline 64-row mw-KL: k3 0.0893 (live 3090 0.0888; 3090 flags 0.0953), bit250 0.1725 (3090 flags 0.1793).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
         "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
         "tessera": {
           "backend": "cuda",
           "bytes": 21797690880,
-          "tesserax": ">=0.6.4"
+          "tesserax": ">=0.6.6"
         },
         "hardware": "RTX 3090 (24 GB)",
         "stack": [
@@ -7338,7 +7426,7 @@
               },
               {
                 "name": "Integrity (SHA256SUMS + v0.6.4 load)",
-                "value": "448/448 files OK, weight-identical to measured v4 snapshot, v0.6.4 greedy check PASS"
+                "value": "448/448 files OK, weight-identical to measured v4 snapshot, v0.6.4 greedy check PASS on @161790ba"
               },
               {
                 "name": "Ampere sm_86 greedy parity (2026-12-04)",
@@ -7479,20 +7567,20 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "experimental",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx4080",
         "status": "experimental",
         "title": "Qwen4-35B-A3B",
         "variant": "Tessera · EXLR8 k2, INT4 head, 128K FP8 KV (16 GB RTX)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, BF16 dense, INT4 head, 128K FP8 KV; safe across Ampere, Ada, and Blackwell without mxfp8 or :store=bf16) sized for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) with Tessera: 15.91 GB (14.82 GiB) discrete VRAM need via tesserax v0.5.7 size (~15.55 GiB est. live on a dedicated 16 GiB GPU).",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, auto host-RAM PLE selection: 40.96 GB BF16 PLE on >=64 GB host RAM via @161790ba or 10.56 GB nf4_row PLE on 16-48 GB hosts via @1466d791, ViT) in EXLR8 k2 (2 bpw mul1 routed experts, BF16 dense, INT4 head, 128K FP8 KV; safe across Ampere, Ada, and Blackwell without mxfp8 or :store=bf16) sized for 1x 16 GB NVIDIA RTX GPU (RTX 4080 / 4080 Super / 5080 / 5070 Ti / 4060 Ti 16GB / 5060 Ti 16GB) with Tessera >=0.6.6: 15.91 GB (14.82 GiB) discrete VRAM need via tesserax v0.5.7 size (~15.55 GiB est. live on a dedicated 16 GiB GPU).",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
         "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
         "tessera": {
           "backend": "cuda",
           "bytes": 15910108672,
-          "tesserax": ">=0.6.4"
+          "tesserax": ">=0.6.6"
         },
         "hardware": "RTX 4080 (16 GB)",
         "stack": [
@@ -7532,6 +7620,126 @@
       }
     },
     {
+      "id": "qwen4-35b-a3b-exlr8-small-tessera-1x-rtx5090",
+      "path": "qwen4-35b-a3b/rtx-5090/1x/exlr8-small-tessera",
+      "url": "https://github.com/kindlingai/recipes/tree/main/qwen4-35b-a3b/rtx-5090/1x/exlr8-small-tessera",
+      "model": "qwen4-35b-a3b",
+      "hardware": "rtx-5090",
+      "hardware_name": "RTX 5090",
+      "count": 1,
+      "variant": "exlr8-small-tessera",
+      "status": "stable",
+      "updated_at": "2026-12-08T15:22:04-08:00",
+      "kindling": {
+        "version": 1,
+        "id": "qwen4-35b-a3b-exlr8-small-tessera-1x-rtx5090",
+        "status": "stable",
+        "title": "Qwen4-35B-A3B",
+        "variant": "Tessera · EXLR8 k4 Small PLE, MXFP8, DFlash2, 160K KV (32 GB RTX)",
+        "summary": "Low-RAM sibling recipe for Qwen4-35B-A3B on 1x NVIDIA RTX 5090 (32 GB, sm_120) pinning the Small 10.56 GB nf4_row host PLE table (@1466d791, saving 30.40 GB host RAM and NVMe vs Full 40.96 GB BF16 PLE with 0 B GPU VRAM change) in EXLR8 k4 + DFlash2 (ec4c13c2) with Blackwell MXFP8 dense+head, BF16 compute, 160K pooled NVFP4 KV (4 slots; optional 256K profile at 21.89 GiB), guided=true, reuse_prefix=true, and model sampling defaults on official Tessera v0.6.6 (ea686aa). Sizes at 22.75 GB (21.185 GiB; 172/172 sm_120a kernels at 0 spills; 22,016 MiB boot / 24,062 MiB peak VRAM) and reaches 853.7 structured / 668.2 code / 398.1 JSON / 362.0 prose tok/s C=1, 1,114.9 C=2 / 1,891.1 C=4 structured, 18,273 / 13,667 / 13,225 / 11,893 tok/s cold prefill (2K-128K), 96.6% Quality v2, 91/100 Tool Eval, 135K needle PASS, and 1,952.6 Grade B RealMark RIPAL.",
+        "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
+        "weights_commit": "1466d79114ed2ba5f14226b1fa79220a3531eaf7",
+        "hardware": "RTX 5090 (32 GB)",
+        "stack": [
+          "Tessera",
+          "exlr8",
+          "Small PLE",
+          "MXFP8",
+          "MXFP8 head",
+          "NVFP4 KV",
+          "DFlash2",
+          "Vision"
+        ],
+        "default_config": "k4-small-mxfp8-dflash2-160k-nvfp4",
+        "configs": [
+          {
+            "id": "k4-small-mxfp8-dflash2-160k-nvfp4",
+            "label": "EXLR8 k4 Small PLE · MXFP8 · DFlash2 · 160K",
+            "nodes": 1,
+            "max_context": 163840,
+            "kv_pool_tokens": 163840,
+            "max_concurrent": 4,
+            "decode": {
+              "code": 668.2,
+              "prose": 362.0,
+              "structured": 853.7
+            },
+            "decode_extra": {
+              "json": 398.1,
+              "structured_32k": 287.6
+            },
+            "prefill": [
+              {
+                "context": 2048,
+                "tps": 18273
+              },
+              {
+                "context": 8192,
+                "tps": 13667
+              },
+              {
+                "context": 32768,
+                "tps": 13225
+              },
+              {
+                "context": 131072,
+                "tps": 11893
+              }
+            ],
+            "concurrency": [
+              {
+                "streams": 1,
+                "aggregate_tps": 853.7
+              },
+              {
+                "streams": 2,
+                "aggregate_tps": 1114.9
+              },
+              {
+                "streams": 4,
+                "aggregate_tps": 1891.1
+              }
+            ],
+            "quality": [
+              {
+                "name": "Sizing & live VRAM (tesserax v0.6.6, Small PLE + DFlash2 + 160K NVFP4 KV)",
+                "value": "22.75 GB (21.185 GiB) VRAM need (0 B change vs Full PLE; 10.56 GB host PLE saves 30.40 GB RAM/NVMe; ctx256k 21.890 GiB); live boot 22,016 MiB, peak 24,062 MiB / 32,607 MiB"
+              },
+              {
+                "name": "Kernel spill audit (check-kernels --arch sm_120a --max-spills 0)",
+                "value": "172/172 kernels PASS, 0 failed, 0 spilling"
+              },
+              {
+                "name": "SparkDash Quality v2 (T=0 greedy harness, 1,238 items, C=4)",
+                "value": "96.6% overall [95.6, 97.5] (QA 96.7%, Reason 99.5%, Arith 99.0%, Track 96.4%, GSM8K 99.5%, MMLU-Pro 88.5%, 0 errors)"
+              },
+              {
+                "name": "SparkDash Tool Eval (T=0 greedy harness, regular, 69 scenarios)",
+                "value": "91/100 Excellent (59 pass, 8 partial, 2 fail; 90 deployability, 88 responsiveness)"
+              },
+              {
+                "name": "1-click smoke, prefix reuse, guided FSM & server-default sampling",
+                "value": "1-click PASS, --reuse-prefix 97.51% (2,507/2,571 cached), guided json_schema PASS, server-default sampling 12/12 PASS"
+              },
+              {
+                "name": "RealMark RIPAL (C=1, 2, 4, server-default T, thinking off)",
+                "value": "1,952.6 Grade B (C=1 2,840.3 / 16/16 / 72.8% C-, C=2 2,076.3 / 14/16 time-cap at 171K>160K KV / 87.6% B+, C=4 1,262.4 / 16/16 / 89.4% B+; 0 errors, 13,142 t/s prefill floor)"
+              },
+              {
+                "name": "Needle recall (135,396 tok)",
+                "value": "PASS (exact catalog code retrieved in 11.09 s)"
+              },
+              {
+                "name": "Paired weights-bundle KL vs BF16 (Small nf4_row PLE vs Full BF16 PLE, k4)",
+                "value": "WikiText 0.03688 (+0.00353), H2H 0.06840 (+0.00702), Final 0.11736 (+0.00926)"
+              }
+            ],
+            "notes": "Verified 2026-12-08 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with official released tesserax v0.6.6 (ea686aa67400fc4b26d9cf547b2e05e7946ea582) booted strictly from recipe.toml via --recipe <local dir> serve with zero ad-hoc flags (base profile pinning kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7, 10.56 GB nf4_row host PLE + DFlash2 drafter kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8). Both RTX 5090 folders intentionally omit the kindling.json tessera object so 24 GB sm_86/sm_89 cards running kindling:qwen4-35b-a3b never auto-pick a Blackwell mxfp8 recipe (22.75 GB < 24 GiB). Anonymous public HF HTTP 200 reachability verified for both pinned revisions. Sizing (tesserax v0.6.6 size, 160K NVFP4 KV / 4 slots): weights 19.008 GiB (20,409,614,336 B), KV 1.521 GiB (1,633,035,456 B), scratch 0.657 GiB (704,937,984 B), total need 22,747,587,776 B (22.75 GB / 21.185 GiB, fits=true); optional --profile ctx256k sizes at 23,503,766,720 B (23.50 GB / 21.890 GiB, fits=true). Offline check-kernels --arch sm_120a --max-spills 0 (nvrtc 13.1, ptxas 13.1): 172/172 PASS, 0 failed, 0 spilling. Clean-HOME boot ready in 39 s at 22,016 MiB boot / 24,062 MiB peak VRAM (co-resident with 7.05 GiB voice stack; min host MemAvailable 95.07 GiB, peak RSS 6,327.5 MiB). Warmup, 1-click smoke, --reuse-prefix (97.51% cached), guided=true strict json_schema ({\"status\":\"ok\",\"count\":42}), and 12-trial server-default sampling (12/12 PASS) all passed. Official unmodified SparkDash (v0.6.6, guided=true, --decode-temperature 0.0, thinking=true, 400 max_tokens; aggregate /metrics delta: 1,112,352/1,636,042 spec accepted = 68.0%, 5.26 tok/step across 260,824 verify steps): C=1 853.7 structured / 668.2 code / 398.1 JSON / 362.0 prose tok/s, 32K ctx 287.6 (C=1) / 597.8 (C=2), C=2 1,114.9 structured / 611.4 code / 600.5 JSON / 486.8 prose, C=4 1,891.1 structured / 944.7 code / 863.2 JSON / 735.5 prose; cold prefill (cachedTokens=0) 18,273 (2K) / 13,667 (8K) / 13,225 (32K) / 11,893 (128K) tok/s; Quality v2 (T=0 greedy, 1,238 items, C=4) 96.6% [95.6, 97.5] (QA 96.7%, Reason 99.5%, Arith 99.0%, Track 96.4%, GSM8K 99.5%, MMLU-Pro 88.5%, 0 errors); Tool Eval (T=0 greedy, regular, 69 scenarios, C=4) 91/100 Excellent (59 pass, 8 partial, 2 fail; 90 deployability, 88 responsiveness). 135K needle-in-a-haystack (135,396 prompt tokens) passed exact lookup in 11.09 s. Official RealMark (kindlingai/realmark, C=1, 2, 4 --probe, server-default temperature, enable_thinking=false): RIPAL 1,952.6 Grade B (C=1 2,840.3 at 209.3 t/s / 16/16 / 72.8% C-, C=2 2,076.3 at 365.1 t/s / 14/16 / 87.6% B+, C=4 1,262.4 at 303.0 t/s / 16/16 / 89.4% B+; 0 API errors, 0 compactions, 13,142 t/s C=1 prefill floor, 1,373,815 t/s cached restore; an earlier stochastic run stopped at C=4 14/16 on two reversed-word repetition loops under T=0.7 thinking-off while this clean run completed 16/16 with 0 loops). At C=2 (171K) and C=4 (320K), active context exceeds the 160K KV pool (use --profile ctx256k on dedicated 32 GB cards to fit C=2 without eviction)."
+          }
+        ]
+      }
+    },
+    {
       "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx5090",
       "path": "qwen4-35b-a3b/rtx-5090/1x/exlr8-tessera",
       "url": "https://github.com/kindlingai/recipes/tree/main/qwen4-35b-a3b/rtx-5090/1x/exlr8-tessera",
@@ -7541,36 +7749,115 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-08T09:20:32-08:00",
+      "updated_at": "2026-12-08T15:22:04-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-rtx5090",
         "status": "stable",
         "title": "Qwen4-35B-A3B",
-        "variant": "Tessera · EXLR8 k4, MXFP8 dense, MTP-4, 256K FP8 KV (32 GB RTX)",
-        "summary": "Qwen4-35B-A3B (35B-A3B MoE, 40.96 GB host PLE n-gram table, ViT, native 1207 MTP) in EXLR8 k4 (4.00 bpw pmul1x-f16 routed experts, Blackwell MXFP8 dense, INT4 head, BF16 compute) on 1x NVIDIA RTX 5090 (32 GB, sm_120) with stock Tessera v0.6.4 (2c2d9771c), 6 sm_120 verify-band [lower].shape entries across 4 kernel rules, native MTP-4, guided=true, and model sampling defaults (T=0.7, think_temperature=1.0, top_p=0.95, top_k=20, min_p=0.05). Default 256K ctx / 256K FP8 KV (4 slots) + MTP-4 sizes at 26.59 GB (24.77 GiB, +6.08 GiB headroom; 25,705 MiB boot / 28,097 MiB peak VRAM) and reaches 600.5 structured / 434.7 JSON / 358.4 prose / 315.7 code tok/s C=1 (305.3 at 32K ctx), 778.0 C=2, 1,247.5 C=4, 17,584 / 14,011 / 13,336 / 10,810 tok/s cold prefill (2K/8K/32K/128K), 96.8% SparkDash Quality v2 (T=0 harness), 91/100 Tool Eval (T=0 harness), 24/24 server-default sampling validation (thinking on+off), 171K needle PASS, and RealMark RIPAL 2,628.8 Grade B- (C=1 2,992.5, C=2 3,439.9, C=4 1,764.8).",
+        "variant": "Tessera · EXLR8 k4, MXFP8, DFlash2, 160K NVFP4 KV (32 GB RTX)",
+        "summary": "Qwen4-35B-A3B (35B-A3B MoE, host-resident PLE n-gram table, ViT) in EXLR8 k4 (4.00 bpw pmul1x-f16 routed experts, Blackwell MXFP8 dense and MXFP8 lm_head, BF16 compute) on 1x NVIDIA RTX 5090 (32 GB, sm_120) with official Tessera v0.6.6 (ea686aa), DFlash2 speculative decoding (ec4c13c2), 160K pooled NVFP4 KV across 4 slots (optional 256K profile at 21.89 GiB), auto host-RAM PLE selection (Full 40.96 GB BF16 PLE >= 64 GB RAM; Small 10.56 GB nf4_row PLE on 16-48 GB hosts), guided=true, reuse_prefix=true, and model sampling defaults. Sizes at 22.75 GB (21.185 GiB; 172/172 sm_120a kernels at 0 spills; 22,016 MiB boot / 24,046 MiB peak VRAM) and reaches 604.1 structured / 475.4 JSON / 410.1 code / 327.6 prose tok/s C=1, 1,139.9 C=2 / 1,739.2 C=4 structured, 17,835 / 14,734 / 13,755 / 12,924 tok/s cold prefill (2K-128K), 96.8% Quality v2, 89/100 Tool Eval, 135K needle PASS, and 1,884.4 Grade B RealMark RIPAL.",
         "model": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
         "weights_commit": "161790ba2d977a2e954fbef3b63a50f693418761",
-        "tessera": {
-          "backend": "cuda",
-          "bytes": 26594989568,
-          "tesserax": ">=0.6.4"
-        },
         "hardware": "RTX 5090 (32 GB)",
         "stack": [
           "Tessera",
           "exlr8",
           "MXFP8",
-          "INT4 head",
-          "FP8 KV",
-          "MTP",
+          "MXFP8 head",
+          "NVFP4 KV",
+          "DFlash2",
           "Vision"
         ],
-        "default_config": "k4-mxfp8-mtp4-262k-fp8",
+        "default_config": "k4-mxfp8-dflash2-160k-nvfp4",
         "configs": [
           {
+            "id": "k4-mxfp8-dflash2-160k-nvfp4",
+            "label": "EXLR8 k4 · MXFP8 · DFlash2 · 160K NVFP4 KV",
+            "nodes": 1,
+            "max_context": 163840,
+            "kv_pool_tokens": 163840,
+            "max_concurrent": 4,
+            "decode": {
+              "code": 410.1,
+              "prose": 327.6,
+              "structured": 604.1
+            },
+            "decode_extra": {
+              "json": 475.4,
+              "structured_32k": 354.6
+            },
+            "prefill": [
+              {
+                "context": 2048,
+                "tps": 17835
+              },
+              {
+                "context": 8192,
+                "tps": 14734
+              },
+              {
+                "context": 32768,
+                "tps": 13755
+              },
+              {
+                "context": 131072,
+                "tps": 12924
+              }
+            ],
+            "concurrency": [
+              {
+                "streams": 1,
+                "aggregate_tps": 604.1
+              },
+              {
+                "streams": 2,
+                "aggregate_tps": 1139.9
+              },
+              {
+                "streams": 4,
+                "aggregate_tps": 1739.2
+              }
+            ],
+            "quality": [
+              {
+                "name": "Sizing & live VRAM (tesserax v0.6.6, DFlash2 + 160K NVFP4 KV)",
+                "value": "22.75 GB (21.185 GiB) need (19.008 GiB weights, 1.521 GiB KV, 0.657 GiB scratch; ctx256k 21.890 GiB); live boot 22,016 MiB, peak 24,046 MiB / 32,607 MiB"
+              },
+              {
+                "name": "Kernel spill audit (check-kernels --arch sm_120a --max-spills 0)",
+                "value": "172/172 kernels PASS, 0 failed, 0 spilling"
+              },
+              {
+                "name": "SparkDash Quality v2 (T=0 greedy harness, 1,238 items, C=4)",
+                "value": "96.8% overall [95.8, 97.7] (QA 97.3%, Reason 99.5%, Arith 99.5%, Track 97.9%, GSM8K 99.5%, MMLU-Pro 87.2%, 0 errors)"
+              },
+              {
+                "name": "SparkDash Tool Eval (T=0 greedy harness, regular, 69 scenarios)",
+                "value": "89/100 Good (56 pass, 11 partial, 2 fail; 88 deployability, 87 responsiveness)"
+              },
+              {
+                "name": "1-click smoke, prefix reuse, guided FSM & server-default sampling",
+                "value": "1-click PASS (399/601 spec), --reuse-prefix 97.51% (2,507/2,571 cached), guided json_schema PASS, server-default sampling 12/12 PASS (1,595/2,749 spec)"
+              },
+              {
+                "name": "RealMark RIPAL (C=1, 2, 4, server-default T, thinking off)",
+                "value": "1,884.4 Grade B (C=1 2,843.8 / 16/16 / 79.2% C+, C=2 2,075.8 / 14/16 time-cap at 171K>160K KV / 87.9% B+, C=4 1,133.5 / 16/16 / 610.6 t/s / 85% B; 0 errors, 13,452 t/s prefill floor)"
+              },
+              {
+                "name": "Needle recall (135,396 tok)",
+                "value": "PASS (exact catalog code retrieved in 11.7 s)"
+              },
+              {
+                "name": "Served-config KL vs BF16 Gold (--weight-dtype mxfp8, --head-dtype mxfp8)",
+                "value": "H2H 0.07322 (90.67% top-1), WikiText 0.04298 (91.25%), Final 0.12578 (89.63%); recovers 87-91% of int4_g32 head KL tax (+227.3 MiB VRAM)"
+              }
+            ],
+            "notes": "Verified 2026-12-08 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with official released tesserax v0.6.6 (ea686aa67400fc4b26d9cf547b2e05e7946ea582) booted strictly from recipe.toml via --recipe <local dir> serve with zero ad-hoc flags (auto-selected [profile.full] on 128 GB host RAM: kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761 + DFlash2 drafter kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8). Both RTX 5090 folders intentionally omit the kindling.json tessera object so 24 GB sm_86/sm_89 cards running kindling:qwen4-35b-a3b never auto-pick a Blackwell mxfp8 recipe (22.75 GB < 24 GiB). Anonymous public HF HTTP 200 reachability verified for both pinned revisions. Sizing (tesserax v0.6.6 size, 160K NVFP4 KV / 4 slots): weights 19.008 GiB (20,409,614,336 B), KV 1.521 GiB (1,633,035,456 B), scratch 0.657 GiB (704,937,984 B), total need 22,747,587,776 B (22.75 GB / 21.185 GiB, fits=true); optional --profile ctx256k sizes at 23,503,766,720 B (23.50 GB / 21.890 GiB, fits=true). Offline check-kernels --arch sm_120a --max-spills 0 (nvrtc 13.1, ptxas 13.1): 172/172 PASS, 0 failed, 0 spilling. Clean-HOME boot ready in 53 s at 22,016 MiB boot / 23,982 MiB SparkDash peak / 24,046 MiB RealMark peak VRAM (co-resident with 7.05 GiB voice stack; >8 GiB headroom on dedicated 32 GiB RTX 5090; min host MemAvailable 95.3 GiB, peak RSS 6,455.9 MiB). Warmup, 1-click smoke (399/601 spec accepted), --reuse-prefix (2,507/2,571 = 97.51% cached), guided=true strict json_schema ({\"status\":\"ok\",\"count\":42}), and 12-trial server-default sampling (6 prompts x thinking ON/OFF, zero client overrides, 12/12 PASS, 1,595/2,749 spec accepted) all passed. Official unmodified SparkDash (v0.6.6, guided=true, --decode-temperature 0.0, thinking=true, 400 max_tokens; aggregate /metrics delta: 1,197,973/1,893,834 spec accepted = 63.3%, 5.17 tok/step across 287,325 verify steps): C=1 604.1 structured / 475.4 JSON / 410.1 code / 327.6 prose tok/s, 32K ctx 354.6 (C=1) / 575.6 (C=2), C=2 1,139.9 structured / 675.8 JSON / 595.6 code / 512.3 prose, C=4 1,739.2 structured / 825.9 JSON / 719.3 prose / 711.7 code; cold prefill (cachedTokens=0) 17,835 (2K) / 14,734 (8K) / 13,755 (32K) / 12,924 (128K) tok/s; Quality v2 (T=0 greedy, 1,238 items, C=4) 96.8% [95.8, 97.7] (QA 97.3%, Reason 99.5%, Arith 99.5%, Track 97.9%, GSM8K 99.5%, MMLU-Pro 87.2%, 0 errors); Tool Eval (T=0 greedy, regular, 69 scenarios, C=4) 89/100 Good (56 pass, 11 partial, 2 fail; 88 deployability, 87 responsiveness). 135K needle-in-a-haystack (135,396 prompt tokens) passed exact lookup in 11.7 s. Official RealMark (kindlingai/realmark, C=1, 2, 4 --probe, server-default temperature, enable_thinking=false): RIPAL 1,884.4 Grade B (C=1 2,843.8 at 207.8 t/s / 16/16 / 79.2% C+, C=2 2,075.8 at 360.3 t/s / 14/16 / 87.9% B+, C=4 1,133.5 at 610.6 t/s / 16/16 / 85% B; 0 API errors, 0 compactions, 13,452 t/s C=1 prefill floor, 1,445,741 t/s cached restore). At C=2 (171K total active context) and C=4 (344K), active context exceeds the 160K pooled KV cap, causing prefix re-prefill (C=2 6/22 & 6/20 misses hit the 122.9s time cap; use --profile ctx256k on dedicated 32 GB GPUs to fit C=2 cleanly). Also see sibling exlr8-small-tessera (10.56 GB nf4_row PLE, @1466d791) for low-RAM 16-48 GB hosts."
+          },
+          {
             "id": "k4-mxfp8-mtp4-262k-fp8",
-            "label": "EXLR8 k4 · MXFP8 dense · MTP-4 · 256K FP8 KV · 4 slots",
+            "label": "EXLR8 k4 · MXFP8 dense · MTP-4 · 256K FP8 KV · 4 slots (historical v0.6.4)",
             "nodes": 1,
             "max_context": 262144,
             "kv_pool_tokens": 262144,
@@ -7618,35 +7905,23 @@
             ],
             "quality": [
               {
-                "name": "Sizing & live VRAM (tesserax v0.6.4, MTP-4 + 256K KV)",
+                "name": "Sizing & live VRAM (historical tesserax v0.6.4, MTP-4 + 256K FP8 KV)",
                 "value": "26.59 GB (24.77 GiB) need, fits=true (+6.08 GiB headroom); live boot 25,705 MiB, peak 28,097 MiB / 32,607 MiB"
               },
               {
-                "name": "SparkDash Quality v2 (T=0 greedy harness, 1,238 items, C=4)",
+                "name": "SparkDash Quality v2 (historical v0.6.4, 1,238 items, C=4)",
                 "value": "96.8% overall [95.8, 97.6] (QA 98.0%, Reason 99.5%, Arith 99.0%, Track 97.0%, GSM8K 99.5%, MMLU-Pro 87.8%, 0 errors)"
               },
               {
-                "name": "SparkDash Tool Eval (T=0 greedy harness, regular, 69 scenarios)",
+                "name": "SparkDash Tool Eval (historical v0.6.4, regular, 69 scenarios)",
                 "value": "91/100 Excellent (58 pass, 10 partial, 1 fail; 91 deployability, 90 responsiveness)"
               },
               {
-                "name": "Server-default sampling check (24 trials, thinking on+off)",
-                "value": "PASS 24/24 (12/12 thinking ON, 12/12 OFF; 0 loops, 0 trunc, 6/6 JSON valid, 5,652/10,510 spec accepted)"
-              },
-              {
-                "name": "RealMark RIPAL (C=1, 2, 4, server-default T, thinking off)",
+                "name": "RealMark RIPAL (historical v0.6.4, 256K FP8 KV, C=1, 2, 4, thinking off)",
                 "value": "2,628.8 Grade B- (C=1 2,992.5, C=2 3,439.9, C=4 1,764.8; 16/16 all lanes, 11,100 t/s prefill floor)"
-              },
-              {
-                "name": "Needle recall (171,073 tok)",
-                "value": "PASS (exact passkey retrieved in 15.86 s)"
-              },
-              {
-                "name": "HF weights-bundle KL vs BF16 (2026-12-06, EXLR8-k4 pmul1x-f16)",
-                "value": "H2H 0.06138 (92.47% top-1), WikiText 0.03335, Held-out Final 0.10810, Long 32K 0.02977 (not re-measured on v0.6.4 served stack)"
               }
             ],
-            "notes": "Verified 2026-12-07 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with stock released tesserax v0.6.4 (2c2d9771ce6d298d34c3fbbe3187a43de88754a0) on the measured 2026-12-07 v4 snapshot of kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4 (exlr8-manifest-k4.safetensors, 4.00 bpw pmul1x-f16, updated 1207 MTP drafter). Re-pinned 2026-12-08 to weight-identical kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761 (all 11 0.25-step EXLR8 v4 .safetensors manifests 2.00..4.50 bpw; k4 manifest, dense/, MTP, and PLE files are SHA256-identical and experts/*.k4 tensors are weight-identical to the measured 2026-12-07 v4 snapshot). Cold anonymous HF pull and compile from an empty HOME with zero HF tokens via --recipe <local dir> was verified on the measured 2026-12-07 v4 snapshot at MTP-3 prior to selecting MTP-4 (62 GB pulled, 25,699 MiB VRAM, 485/691 spec accepted on a 663-token reply); all final MTP-4 benchmarks booted the locked recipe.toml (mtp=4, guided=true) via --recipe <local dir> on that same measured v4 snapshot. Sizing (tesserax v0.6.4 size, MTP-4 + 256K FP8 KV / 4 slots): weights 20.65 GiB (22,173,271,040 B), KV 3.58 GiB (3,840,512,512 B), scratch 0.54 GiB (581,206,016 B), total need 26,594,989,568 B (26.59 GB / 24.77 GiB, fits=true, +6.08 GiB headroom vs 30.85 GiB free). Live serve ready in 52.6 s (10.3 s load) at 25,705 MiB boot / 28,035 MiB SparkDash peak / 28,097 MiB RealMark peak (1 dec / 2 pf fallback sites). Offline check-kernels --arch sm_120 --max-spills 0 (effective sm_120a, nvrtc 13.1, ptxas 13.1): total=145, failed=2, spilling=2; 143/145 kernels compile at 0/0 B spills (including kernels targeted by the 6 [lower].shape entries across 4 kernel rules: fast_mm_mxfp8_sk, fast_mm_mxfp8_mx8_sk, picked_trellis_decode, fast_qsa_dense_attend), while 2 stock prefill kernels spill 8 B local stack (cuda_mxfp8_128_m3 8/8 B stores/loads; cuda_mxfp8_128_plain 4/8 B stores/loads). Official unmodified SparkDash (v0.6.4, guided=true, --decode-temperature 0.0, thinking=true, 400 max_tokens; aggregate /metrics delta across the full SparkDash run: 1,065,053/1,503,826 spec accepted = 70.8%, 3.90 tok/step): C=1 600.5 structured / 434.7 JSON / 358.4 prose / 315.7 code tok/s, 32K ctx 305.3 (C=1) / 561.1 (C=2), C=2 778.0 structured / 605.9 code / 575.6 JSON / 565.4 prose, C=4 1,247.5 structured / 1,032.7 JSON / 960.7 code / 754.4 prose; cold prefill (cachedTokens=0) 17,584 (2K) / 14,011 (8K) / 13,336 (32K) / 10,810 (128K) tok/s; Quality v2 (T=0 greedy harness default, seed=1234, 1,238 items, C=4) 96.8% overall [95.8, 97.6] (QA 98.0%, Reason 99.5%, Arith 99.0%, Track 97.0%, GSM8K 99.5%, MMLU-Pro 87.8%, 0 errors); Tool Eval (T=0 greedy harness default, seed=42, regular, 69 scenarios, C=4) 91/100 Excellent (58 pass, 10 partial, 1 fail). Separate probes on the locked MTP-4 server: guided strict json_schema returned exact {\"status\":\"ok\",\"count\":42}, and a single T=0.0 min_tokens=400 probe completed 400 tokens at 458.4 tok/s server-side (330.03 tok/s E2E; /metrics reported 0 per-request spec delta on that probe). A 24-trial bounded server-default sampling validation (zero client sampling overrides; 12 prompts x thinking ON and OFF, max_tokens=1536) passed 24/24 (0 loops, 0 truncations, 6/6 JSON valid, 5,652/10,510 spec accepted). 171K needle-in-a-haystack (171,073 prompt tokens) passed exact passkey recall in 15.86 s. Official RealMark (kindlingai/realmark 957f600, C=1, 2, 4 --probe, server-default temperature, enable_thinking=false per thinking-model SOP): RIPAL 2,628.8 Grade B- (C=1 2,992.5 at 252.8 t/s decode / 72.1% C-, C=2 3,439.9 at 369.2 t/s / 86.6% B, C=4 1,764.8 at 423.0 t/s / 88.6% B+; 16/16 done on all 3 lanes, 0 API errors; C=4 333K total context exceeds the 256K KV pool causing prefix re-prefill on 20/44 turns; min host MemAvailable 77.19 GiB). Four-suite KL numbers are inherited 2026-12-06 HF weights-bundle measurements (not re-measured on the v0.6.4 served stack)."
+            "notes": "Historical 2026-12-07 measurement on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with stock released tesserax v0.6.4 (2c2d9771ce6d298d34c3fbbe3187a43de88754a0), INT4 lm_head, native MTP-4, and 256K FP8 KV (26.59 GB / 24.77 GiB sized, 25,705 MiB boot / 28,097 MiB peak VRAM). Retained for reference against the v0.6.6 DFlash2 + MXFP8 head + NVFP4 KV default above."
           },
           {
             "id": "k4-mxfp8-512k-fp8",
@@ -7695,10 +7970,10 @@
             "quality": [
               {
                 "name": "Sizing & live VRAM (historical tesserax v0.6.0, 512K KV non-MTP)",
-                "value": "27.79 GB (25.88 GiB) need, fits=true (+4.97 GiB headroom); live 26,907 MiB / 32,607 MiB (not re-measured on v0.6.4)"
+                "value": "27.79 GB (25.88 GiB) need, fits=true (+4.97 GiB headroom); live 26,907 MiB / 32,607 MiB"
               }
             ],
-            "notes": "Historical non-MTP 512K KV measurement from 2026-12-06 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with Tessera v0.6.0 (3b4767216) and --kv-cache-tokens 524288 without MTP, without guided=true, and without the v0.6.4 [lower].shape entries. Exact v0.6.4 sizing and speeds for overriding the current recipe with --kv-cache-tokens 524288 --mtp 0 were not separately re-measured. Historical v0.6.0 sizing: 27,790,279,168 B (27.79 GB / 25.88 GiB), live 26,907 MiB VRAM; SparkDash (v0.6.0, T=0.0, thinking=true, 400 max_tokens): C=1 247.0 structured / 246.7 code / 246.1 JSON / 243.9 prose, 32K ctx 219.9 (C=1) / 344.9 (C=2), C=2 395.6 structured, C=4 636.8 structured (639.7 JSON), cold prefill 18,830 / 15,110 / 14,136 tok/s (2K/8K/32K)."
+            "notes": "Historical non-MTP 512K KV measurement from 2026-12-06 on 1x NVIDIA GeForce RTX 5090 (32 GB, sm_120) with Tessera v0.6.0 (3b4767216) and --kv-cache-tokens 524288 without speculative decoding or guided=true."
           }
         ]
       }
