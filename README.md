@@ -26,10 +26,11 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 <!-- recipes:index:start -->
 <!-- Written by tools/build_index.py from each recipe's kindling.json and models.json. Edits here are overwritten. -->
 
-58 recipes across 17 models and 11 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
+59 recipes across 18 models and 11 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
 
 | Model | Size | Hardware | C1 Decode | C4 Decode | Prefill | Max context | Engine | Build | Recipe | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
+| [**Amazon Ergo**](amazon-ergo/dgx-spark/4x/exlr8-tessera) | – | 4× DGX Spark (GB10) | 36.5 | 76.5 | 1,315.5 | 131,072 | tessera | Stock EP · EXLR8 2.5 · 1.31M FP8 KV · DFlash | [`amazon-ergo-exlr8-tessera-4x-spark`](amazon-ergo/dgx-spark/4x/exlr8-tessera) | stable |
 | [**DeepSeek-V4.1-Flash**](deepseek-v4.1-flash/dgx-spark/4x/exlr8-gr8) | 763B | 4× DGX Spark (GB10) | 137.5 | 202.9 (C8) | 7,720 (32K) | 327,670 | gr8 v1.3.1 | exlr8 native, fp8 KV, fast mode | [`deepseek-v4.1-flash-exlr8-4x-spark`](deepseek-v4.1-flash/dgx-spark/4x/exlr8-gr8) | stable |
 | [**Drama 3**](drama-3/dgx-spark/1x/exlr8-gr8) | 35.9B-A3.0B | 1× DGX Spark (GB10) | 83.2 | 175.2 (43.8/s) | – | 4,096 | gr8 v1.7.0 | exlr8 bit300, native CUDA TTS + codec | [`drama-3-exlr8-1x-spark`](drama-3/dgx-spark/1x/exlr8-gr8) | stable |
 | [**GLM-5.3**](glm-5.3/dgx-spark/2x/exlr8-gr8) | 744B | 2× DGX Spark (GB10) | 47 | 49.5 (14.6/s) | 443 | 172,032 | gr8 v1.6.0 | exlr8 bit225, 4-bit MLA latent KV, INT4 DFlash + 48 GB SSD KV | [`glm-5.3-exlr8-2x-spark`](glm-5.3/dgx-spark/2x/exlr8-gr8) | stable |
