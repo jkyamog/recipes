@@ -26,7 +26,7 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 <!-- recipes:index:start -->
 <!-- Written by tools/build_index.py from each recipe's kindling.json and models.json. Edits here are overwritten. -->
 
-57 recipes across 17 models and 11 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
+58 recipes across 17 models and 11 hardware targets. Default config per recipe, all speeds in tok/s: **C1 Decode** is single-session decode (code workload), **C4 Decode** is 4-session aggregate decode (per-stream in parentheses when measured, or closest measured concurrency), **Prefill** is cold prefill at 8K (other prompt length noted), and **Max context** is the longest request (tokens).
 
 | Model | Size | Hardware | C1 Decode | C4 Decode | Prefill | Max context | Engine | Build | Recipe | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -84,6 +84,7 @@ git sparse-checkout set glm-5.3/dgx-spark/3x/exlr8-gr8 && cd glm-5.3/dgx-spark/3
 | [**Qwen4-35B-A3B**](qwen4-35b-a3b/rtx-5090/1x/exlr8-tessera) | 35B-A3B | 1× RTX 5090 | 410.1 | 1,739.2 | 14,734 | 163,840 | tessera | Tessera · EXLR8 k4, MXFP8, DFlash2, 160K NVFP4 KV (32 GB RTX) | [`qwen4-35b-a3b-exlr8-tessera-1x-rtx5090`](qwen4-35b-a3b/rtx-5090/1x/exlr8-tessera) | stable |
 | [**Qwen4-35B-A3B**](qwen4-35b-a3b/rtx-pro-6000/1x/bf16-tessera) | 35B-A3B | 1× RTX PRO 6000 Blackwell (96 GB) | 324.9 | 526.3 (160.4/s) | 4,962 | 1,048,576 | tessera | Tessera · MXFP8 (Dense + 3D MoE), INT4 Head, MTP-3, 3.5M FP8 KV | [`qwen4-35b-a3b-bf16-tessera-1x-rtx-pro-6000`](qwen4-35b-a3b/rtx-pro-6000/1x/bf16-tessera) | stable |
 | [**Qwen4-35B-A3B**](qwen4-35b-a3b/rtx-pro-6000/1x/exlr8-tessera) | 35B-A3B | 1× RTX PRO 6000 Blackwell (96 GB) | 662.2 | 768.6 (283.1/s) | 8,091 | 1,048,576 | tessera | Tessera · EXLR8 k4, MXFP8, DFlash2, 5.5M FP8 KV (96 GB RTX PRO) | [`qwen4-35b-a3b-exlr8-tessera-1x-rtx-pro-6000`](qwen4-35b-a3b/rtx-pro-6000/1x/exlr8-tessera) | stable |
+| [**Qwen4-35B-A3B**](qwen4-35b-a3b/strix-halo/1x/exlr8-tessera) | 35B-A3B | 1× Strix Halo (Ryzen AI Max+ 395) | – | – | – | 1,048,576 | tessera | Tessera ROCm · EXLR8 k4, INT4 head, 2M FP8 KV, DFlash2 | [`qwen4-35b-a3b-exlr8-tessera-1x-strix-halo`](qwen4-35b-a3b/strix-halo/1x/exlr8-tessera) | experimental |
 | [**Sage-S2.1-Flash**](sage-s2.1-flash/dgx-spark/2x/exlr8-gr8) | 320B-A18B | 2× DGX Spark (GB10) | 55.1 | 79.8 | 1,832 | 262,144 | gr8 v1.2.0 | exlr8 k4, int4 KV | [`sage-s2.1-flash-exlr8-2x-spark`](sage-s2.1-flash/dgx-spark/2x/exlr8-gr8) | stable |
 | [**Sage-S2.1-Flash**](sage-s2.1-flash/dgx-spark/4x/exlr8-gr8) | 320B-A18B | 4× DGX Spark (GB10) | 88 | 127.5 | 2,999 | 262,144 | gr8 v1.2.0 | exlr8 k4, int4 KV | [`sage-s2.1-flash-exlr8-4x-spark`](sage-s2.1-flash/dgx-spark/4x/exlr8-gr8) | stable |
 | [**Step-5 Preview**](step-5-preview/dgx-spark/4x/nvfp4-vllm) | 600B-A27B | 4× DGX Spark (GB10) | 27.9 | 62.9 (16.3/s) | 1,317.1 | 589,824 | vllm | NVFP4, staged FP8 KV, MTP3, 576K context | [`step5-tp4-gb10-recipe`](step-5-preview/dgx-spark/4x/nvfp4-vllm) | experimental |
