@@ -1998,7 +1998,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-06T16:40:49-08:00",
+      "updated_at": "2026-12-08T16:46:58-08:00",
       "kindling": {
         "version": 1,
         "id": "glm-5.3-flash-exlr8-tessera-1x-spark",
@@ -6764,7 +6764,7 @@
       "count": 1,
       "variant": "exlr8-tessera",
       "status": "stable",
-      "updated_at": "2026-12-08T15:22:04-08:00",
+      "updated_at": "2026-12-08T16:46:58-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-exlr8-tessera-1x-mac-16gb",
@@ -7082,7 +7082,7 @@
       "count": 1,
       "variant": "bf16-tessera",
       "status": "stable",
-      "updated_at": "2026-12-06T17:39:42-08:00",
+      "updated_at": "2026-12-08T16:46:58-08:00",
       "kindling": {
         "version": 1,
         "id": "qwen4-35b-a3b-bf16-tessera-1x-mac-studio",
