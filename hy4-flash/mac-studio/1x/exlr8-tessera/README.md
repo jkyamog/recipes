@@ -2,7 +2,7 @@
 
 ![Recipe Card](docs/card.png)
 
-Native Apple Silicon Metal 4 inference for **Tencent Hy4-flash** (220B-A12B hybrid 12-layer DSA + 30-layer SWA MoE, 512 routed experts top-16, 63.5B host-mmap Engram table, BF16 vision tower, built-in 5-layer DFly2 speculative drafter, and native 1M context) in calibrated **EXLR8 `k4`** (`pmcgx` codebook) sized for **256 GB Apple Silicon Macs** (Mac Studio M2/M3/M4/M5 Ultra; also runs on 128 GB Macs with `--kv-cache-tokens 1048576`) with [Tessera](https://github.com/kindlingai/tessera). The 4 bpw `k4` tier uses `94.50 GB` Metal device memory (`98.88 GB` RSS) at boot with dynamic paged **`4M` (`4× 1M`) pooled BF16 KV** (`1M` max context, `8` slots; `145.6 GiB` worst-case when all 4× 1M sessions are full, still keeping the `79 GiB` Engram table hot in 256 GB RAM).
+Native Apple Silicon Metal 4 inference for **Tencent Hy4-flash** (220B-A12B hybrid 12-layer DSA + 30-layer SWA MoE, 512 routed experts top-16, 63.5B host-mmap Engram table, BF16 vision tower, built-in 5-layer DFly2 speculative drafter, and native 1M context) in calibrated **EXLR8 `k4`** (`pmcgx` codebook) sized for the **256 GB Mac Studio** (measured on Apple M5 Ultra) with [Tessera](https://github.com/kindlingai/tessera). The 4 bpw `k4` tier uses `94.50 GB` Metal device memory (`98.88 GB` RSS) at boot with dynamic paged **`4M` (`4× 1M`) pooled BF16 KV** (`1M` max context, `8` slots; `145.6 GiB` worst-case when all 4× 1M sessions are full, still keeping the `79 GiB` Engram table hot in 256 GB RAM).
 
 ## Results
 
@@ -22,6 +22,18 @@ Measured `2026-12-07` on **1× Mac Studio (Apple M5 Ultra, `applegpu_g17d`, 80-c
   - **Count-to-200 stability:** **PASS (3/3 clean)**.
   - **`T=0` determinism:** **PASS (3/3 bit-exact)** (`hash 75108282a4d3`).
   - **`sampling-sweep.py`:** `t=0.6, top_p=0.95, top_k=20, min_p=0.05` achieved `0.8625` composite (`91.7%` pass, `100.0%` JSON validity, `0.0%` truncation, `0.0%` unclosed think) vs upstream `generation_config.json` (`0.7667` / `83.3%` pass / `16.7%` truncation).
+
+### Full 1M context
+
+Measured `2026-12-07` on the same Mac Studio with this recipe unchanged (Tessera `main` `73fa48e4`, which contains `5a746cc0`). Each session: a `~1.04M`-token code document with a passphrase at 15% depth, then a follow-up turn on the same document for a `512`-token reply. One run per row.
+
+| Sessions at 1M | Needle | First token | Prompt reading | Reply speed at 1M | Memory |
+|---|---|---|---|---:|---|
+| 1 | **PASS** (`1,039,180` tok) | `2,787 s` (46.5 min) | `372.9 tok/s` | `15.15 tok/s` | `104.9 GiB` peak RSS, swap `30 MB` |
+| 4 at once | **PASS 4/4** (`1,039,402`–`1,040,067` tok) | `2,978` / `5,816` / `8,696` / `21,450 s` | one prompt at a time (`~350–370 tok/s` each in turn) | `0.84`–`1.05 tok/s` | `129.7 GiB` wired with the full `4M` pool, swap `41 MB` |
+
+- **Long prompts are read one session at a time.** With 4 sessions at 1M, the last user waited `5.96 h` for a first token, and replies run at about `1 tok/s` while another 1M prompt is being read.
+- **Follow-up turns re-read the whole prompt.** The follow-up turns reported `0` cached tokens, so every turn of a 1M chat costs a full read (`~46 min` alone).
 
 ## Quickstart
 
@@ -50,7 +62,7 @@ curl -s localhost:8100/v1/chat/completions -H 'Content-Type: application/json' -
 
 ## What you need
 
-- **1× Apple Silicon Mac with 256 GB unified memory** (Mac Studio M2/M3/M4/M5 Ultra) for full **`4M` (`4× 1M`) pooled BF16 KV** (`145.6 GiB` full-pool max) with the entire `79 GiB` Engram table hot in OS page cache. On **128 GB Macs**, pass `--kv-cache-tokens 1048576` (or `--kv-dtype fp8 --kv-cache-tokens 2097152`).
+- **1× Mac Studio with 256 GB unified memory** for full **`4M` (`4× 1M`) pooled BF16 KV** (`145.6 GiB` full-pool max) with the entire `79 GiB` Engram table hot in OS page cache.
 - **~175 GB** free space on internal Apple NVMe SSD (`k4` + `dense/` + `dfly/` + `engram/`).
 - **Tessera** (`tesserax-darwin-arm64`, `main` `5a746cc0+`).
 
