@@ -106,6 +106,18 @@
       "Apple M5 Ultra"
     ]
   },
+  "v100": {
+    "name": "V100-SXM2 (32 GB)",
+    "unit": "GPU",
+    "aliases": [
+      "Tesla V100",
+      "V100",
+      "V100-SXM2",
+      "V100-SXM2-32GB",
+      "Pascal",
+      "sm_70"
+    ]
+  },
   "arc-pro-b70": {
     "name": "Intel Arc Pro B70",
     "unit": "GPU",
